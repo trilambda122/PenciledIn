@@ -1,0 +1,292 @@
+import Foundation
+import Testing
+
+@testable import PenciledInCore
+
+@MainActor
+@Suite("Discover view model")
+struct DiscoverViewModelTests {
+    private let fixture: StoreFixture
+
+    init() throws {
+        fixture = try StoreFixture()
+    }
+
+    private func viewModel(_ catalog: FakeBrowseCatalog, clock: TestClock? = nil)
+        -> DiscoverViewModel
+    {
+        if let clock {
+            return DiscoverViewModel(store: fixture.store, catalog: catalog) { clock.now }
+        }
+        return DiscoverViewModel(store: fixture.store, catalog: catalog)
+    }
+
+    private func loadedCatalog() -> FakeBrowseCatalog {
+        FakeBrowseCatalog(
+            trending: [SampleTitles.matrix, SampleTitles.breakingBad],
+            nowPlaying: [SampleTitles.reloaded],
+            upcoming: [SampleTitles.undated])
+    }
+
+    // MARK: Shelves
+
+    @Test("Three shelves, in the order of the design")
+    func shelfOrder() {
+        #expect(DiscoverShelf.allCases == [.trending, .nowPlaying, .comingSoon])
+        #expect(
+            DiscoverShelf.allCases.map(\.title)
+                == ["Trending this week", "Now playing in theaters", "Coming soon"])
+    }
+
+    @Test("Every shelf shows placeholders before anything loads")
+    func startsLoading() {
+        let viewModel = viewModel(FakeBrowseCatalog())
+        for shelf in DiscoverShelf.allCases {
+            #expect(viewModel.content(for: shelf) == .loading)
+        }
+    }
+
+    @Test("Loading fills each shelf from its own TMDB list")
+    func loads() async {
+        let catalog = loadedCatalog()
+        let viewModel = viewModel(catalog)
+        await viewModel.load()
+
+        #expect(
+            viewModel.content(for: .trending)
+                == .loaded([SampleTitles.matrix, SampleTitles.breakingBad]))
+        #expect(viewModel.content(for: .nowPlaying) == .loaded([SampleTitles.reloaded]))
+        #expect(viewModel.content(for: .comingSoon) == .loaded([SampleTitles.undated]))
+        #expect(await Set(catalog.calls) == [.trending, .nowPlaying, .upcoming])
+    }
+
+    @Test("A shelf with no titles says so")
+    func emptyShelf() async {
+        let viewModel = viewModel(FakeBrowseCatalog(trending: [SampleTitles.matrix]))
+        await viewModel.load()
+        #expect(viewModel.content(for: .nowPlaying) == .empty)
+    }
+
+    @Test("A title repeated in one shelf is shown once")
+    func repeatsRemoved() async {
+        let catalog = FakeBrowseCatalog(
+            trending: [SampleTitles.matrix, SampleTitles.tv603, SampleTitles.matrix])
+        let viewModel = viewModel(catalog)
+        await viewModel.load()
+        // The TV show shares the movie's number but is a different title.
+        #expect(
+            viewModel.content(for: .trending) == .loaded([SampleTitles.matrix, SampleTitles.tv603]))
+    }
+
+    // MARK: Failure
+
+    @Test("One failed shelf does not hold up the others")
+    func oneShelfFails() async {
+        let catalog = loadedCatalog()
+        await catalog.fail(.nowPlaying)
+        let viewModel = viewModel(catalog)
+        await viewModel.load()
+
+        #expect(viewModel.content(for: .nowPlaying) == .failed)
+        #expect(viewModel.content(for: .comingSoon) == .loaded([SampleTitles.undated]))
+    }
+
+    @Test("Retry loads a failed shelf, and only that shelf")
+    func retry() async {
+        let catalog = loadedCatalog()
+        await catalog.fail(.nowPlaying)
+        let viewModel = viewModel(catalog)
+        await viewModel.load()
+        await catalog.stopFailing(.nowPlaying)
+
+        await viewModel.retry(.nowPlaying)
+
+        #expect(viewModel.content(for: .nowPlaying) == .loaded([SampleTitles.reloaded]))
+        #expect(await catalog.count(of: .nowPlaying) == 2)
+        #expect(await catalog.count(of: .trending) == 1)
+    }
+
+    @Test("Retry does nothing for a shelf that has not failed")
+    func retryIgnoredWhenLoaded() async {
+        let catalog = loadedCatalog()
+        let viewModel = viewModel(catalog)
+        await viewModel.load()
+        await viewModel.retry(.trending)
+        #expect(await catalog.count(of: .trending) == 1)
+    }
+
+    @Test("Coming back to the screen tries a failed shelf again")
+    func loadRetriesFailures() async {
+        let catalog = loadedCatalog()
+        await catalog.fail(.trending)
+        let viewModel = viewModel(catalog)
+        await viewModel.load()
+        await catalog.stopFailing(.trending)
+
+        await viewModel.load()
+
+        #expect(
+            viewModel.content(for: .trending)
+                == .loaded([SampleTitles.matrix, SampleTitles.breakingBad]))
+        #expect(await catalog.count(of: .nowPlaying) == 1)
+    }
+
+    // MARK: Freshness
+
+    @Test("Coming back within the hour does not fetch again")
+    func freshShelvesAreKept() async {
+        let clock = TestClock()
+        let catalog = loadedCatalog()
+        let viewModel = viewModel(catalog, clock: clock)
+        await viewModel.load()
+        clock.advance(by: DiscoverViewModel.refreshInterval - 1)
+        await viewModel.load()
+        #expect(await catalog.calls.count == 3)
+    }
+
+    @Test("After an hour the shelves are fetched again")
+    func staleShelvesRefresh() async {
+        let clock = TestClock()
+        let catalog = loadedCatalog()
+        let viewModel = viewModel(catalog, clock: clock)
+        await viewModel.load()
+        await catalog.setShelf(.trending, to: [SampleTitles.reloaded])
+        clock.advance(by: DiscoverViewModel.refreshInterval)
+
+        await viewModel.load()
+
+        #expect(viewModel.content(for: .trending) == .loaded([SampleTitles.reloaded]))
+        #expect(await catalog.calls.count == 6)
+    }
+
+    @Test("A failed refresh keeps the titles already on the shelf")
+    func failedRefreshKeepsTitles() async {
+        let clock = TestClock()
+        let catalog = loadedCatalog()
+        let viewModel = viewModel(catalog, clock: clock)
+        await viewModel.load()
+        await catalog.fail(.trending)
+        clock.advance(by: DiscoverViewModel.refreshInterval)
+
+        await viewModel.load()
+
+        #expect(
+            viewModel.content(for: .trending)
+                == .loaded([SampleTitles.matrix, SampleTitles.breakingBad]))
+    }
+
+    @Test("Two loads at once fetch each shelf once")
+    func overlappingLoads() async {
+        let catalog = loadedCatalog()
+        let viewModel = viewModel(catalog)
+        let first = Task { await viewModel.load() }
+        let second = Task { await viewModel.load() }
+        await first.value
+        await second.value
+        #expect(await catalog.calls.count == 3)
+    }
+
+    // MARK: Adding
+
+    @Test("Selecting a title adds it to the watchlist")
+    func add() throws {
+        let viewModel = viewModel(FakeBrowseCatalog())
+        viewModel.add(SampleTitles.matrix)
+
+        let entry = try #require(try fixture.store.entry(tmdbID: 603, mediaType: .movie))
+        #expect(entry.title == "The Matrix")
+        #expect(entry.posterPath == "/matrix.jpg")
+        #expect(!entry.isWatched)
+        #expect(viewModel.errorMessage == nil)
+    }
+
+    @Test("Selecting a title already on the list changes nothing and is not an error")
+    func addTwice() throws {
+        let viewModel = viewModel(FakeBrowseCatalog())
+        viewModel.add(SampleTitles.matrix)
+        viewModel.add(SampleTitles.matrix)
+        #expect(try fixture.savedEntryCount() == 1)
+        #expect(viewModel.errorMessage == nil)
+    }
+
+    @Test("A movie and a TV show with the same number are both added")
+    func addSameNumber() throws {
+        let viewModel = viewModel(FakeBrowseCatalog())
+        viewModel.add(SampleTitles.matrix)
+        viewModel.add(SampleTitles.tv603)
+        #expect(try fixture.savedEntryCount() == 2)
+    }
+
+    @Test("A failed add shows a plain message with no internal detail")
+    func failedAdd() {
+        let viewModel = DiscoverViewModel(
+            store: FailingWatchlistStore(), catalog: FakeBrowseCatalog())
+        viewModel.add(SampleTitles.matrix)
+
+        let message = viewModel.errorMessage
+        #expect(message == "That title could not be added. Try again.")
+        #expect(message?.contains("sqlite") == false)
+
+        viewModel.dismissError()
+        #expect(viewModel.errorMessage == nil)
+    }
+
+    @Test("A successful add clears an earlier error")
+    func successClearsError() {
+        let failing = DiscoverViewModel(
+            store: FailingWatchlistStore(), catalog: FakeBrowseCatalog())
+        failing.add(SampleTitles.matrix)
+        #expect(failing.errorMessage != nil)
+
+        let viewModel = viewModel(FakeBrowseCatalog())
+        viewModel.add(SampleTitles.matrix)
+        #expect(viewModel.errorMessage == nil)
+    }
+
+    // MARK: Cards
+
+    @Test("Titles on the list are found by number and kind together")
+    func titlesOnList() throws {
+        let viewModel = viewModel(FakeBrowseCatalog())
+        viewModel.add(SampleTitles.matrix)
+        let other = try fixture.store(forList: "guest").add(
+            tmdbID: 1396, mediaType: .tv, title: "Breaking Bad", posterPath: nil)
+        let entries = try fixture.store.entries() + [other]
+
+        let onList = viewModel.titleIDsOnList(entries)
+
+        #expect(onList == ["movie/603"])
+        #expect(onList.contains(SampleTitles.matrix.id))
+        #expect(!onList.contains(SampleTitles.tv603.id))
+        // On another list, so not on this one.
+        #expect(!onList.contains(SampleTitles.breakingBad.id))
+    }
+
+    @Test("Card text")
+    func cardText() {
+        let viewModel = viewModel(FakeBrowseCatalog())
+
+        #expect(viewModel.caption(for: SampleTitles.matrix) == "Movie · 1999")
+        #expect(viewModel.caption(for: SampleTitles.breakingBad) == "TV Show · 2008")
+        #expect(viewModel.caption(for: SampleTitles.undated) == "TV Show")
+
+        #expect(viewModel.stub(isOnList: true) == "On your list")
+        #expect(viewModel.stub(isOnList: false) == nil)
+        #expect(viewModel.note(isOnList: false) == "press to add")
+        #expect(viewModel.note(isOnList: true) == nil)
+    }
+
+    @Test("VoiceOver text says what the card is and what selecting it does")
+    func accessibilityText() {
+        let viewModel = viewModel(FakeBrowseCatalog())
+
+        #expect(
+            viewModel.accessibilityLabel(for: SampleTitles.matrix, isOnList: false)
+                == "The Matrix, movie, 1999, not on your list")
+        #expect(
+            viewModel.accessibilityLabel(for: SampleTitles.undated, isOnList: true)
+                == "Untitled Project, TV show, on your list")
+        #expect(viewModel.accessibilityHint(isOnList: false) == "Adds it to your watchlist.")
+        #expect(viewModel.accessibilityHint(isOnList: true) == nil)
+    }
+}
