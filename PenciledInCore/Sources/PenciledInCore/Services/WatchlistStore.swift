@@ -41,6 +41,18 @@ public protocol WatchlistStore: AnyObject {
     /// Removes an entry from the list.
     func remove(_ entry: WatchlistEntry) throws
 
+    /// Collapses entries that refer to the same title into one.
+    ///
+    /// iCloud cannot enforce uniqueness, so two Apple TVs that add the same
+    /// title while offline each sync an entry. This keeps the oldest entry of
+    /// each title, so every device keeps the same one, and removes the rest.
+    /// If any copy was watched, the kept entry is watched, with the earliest
+    /// watched date.
+    ///
+    /// - Returns: The number of entries removed.
+    @discardableResult
+    func removeDuplicateEntries() throws -> Int
+
     /// The TMDB watch-provider identifiers of the services the household
     /// subscribes to. Empty until one is chosen.
     func subscribedProviderIDs() throws -> Set<Int>

@@ -41,6 +41,35 @@ struct StoreFixture {
         }
     }
 
+    /// Inserts an entry directly, bypassing the store's duplicate check, the
+    /// way a second Apple TV's entry arrives through iCloud.
+    @discardableResult
+    func insertSyncedEntry(
+        tmdbID: Int,
+        mediaType: MediaType = .movie,
+        title: String = "The Matrix",
+        posterPath: String? = nil,
+        addedSecondsFromNow: TimeInterval,
+        watchedSecondsFromNow: TimeInterval? = nil,
+        listID: String = WatchlistEntry.defaultListID
+    ) throws -> WatchlistEntry {
+        let entry = WatchlistEntry(
+            tmdbID: tmdbID,
+            mediaType: mediaType,
+            title: title,
+            posterPath: posterPath,
+            dateAdded: clock.now.addingTimeInterval(addedSecondsFromNow),
+            listID: listID
+        )
+        if let watchedSecondsFromNow {
+            entry.isWatched = true
+            entry.dateWatched = clock.now.addingTimeInterval(watchedSecondsFromNow)
+        }
+        container.mainContext.insert(entry)
+        try container.mainContext.save()
+        return entry
+    }
+
     /// The number of entries stored in every list, read through a fresh
     /// context so only saved data is counted.
     func savedEntryCount() throws -> Int {

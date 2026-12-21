@@ -14,7 +14,8 @@ public final class SwiftDataWatchlistStore: WatchlistStore {
 
     /// - Parameters:
     ///   - modelContext: The context to read and write. Pass the container's
-    ///     `mainContext` in the app.
+    ///     `mainContext` in the app. The caller must keep the model container
+    ///     alive for as long as the store is used; the context does not.
     ///   - listID: The list this store manages.
     ///   - now: The clock. Tests replace it to control recorded dates.
     public init(
@@ -89,6 +90,50 @@ public final class SwiftDataWatchlistStore: WatchlistStore {
     public func remove(_ entry: WatchlistEntry) throws {
         modelContext.delete(entry)
         try save()
+    }
+
+    @discardableResult
+    public func removeDuplicateEntries() throws -> Int {
+        /// What identifies a title within this list.
+        struct TitleKey: Hashable {
+            let tmdbID: Int
+            let mediaTypeRawValue: String
+        }
+
+        let listID = listID
+        // Oldest first, so the first entry seen for a title is the one to keep.
+        // This matches `entry(tmdbID:mediaType:)`, which also picks the oldest.
+        let descriptor = FetchDescriptor<WatchlistEntry>(
+            predicate: #Predicate { $0.listID == listID },
+            sortBy: [SortDescriptor(\.dateAdded)]
+        )
+
+        var kept: [TitleKey: WatchlistEntry] = [:]
+        var removedCount = 0
+        for entry in try modelContext.fetch(descriptor) {
+            let key = TitleKey(tmdbID: entry.tmdbID, mediaTypeRawValue: entry.mediaTypeRawValue)
+            guard let original = kept[key] else {
+                kept[key] = entry
+                continue
+            }
+
+            // Carry a watched mark over to the entry that stays.
+            if entry.isWatched {
+                let dates = [original.dateWatched, entry.dateWatched].compactMap { $0 }
+                original.isWatched = true
+                original.dateWatched = dates.min()
+            }
+            if original.posterPath == nil {
+                original.posterPath = entry.posterPath
+            }
+            modelContext.delete(entry)
+            removedCount += 1
+        }
+
+        if removedCount > 0 {
+            try save()
+        }
+        return removedCount
     }
 
     // MARK: My services

@@ -11,6 +11,8 @@ import SwiftUI
 
 @main
 struct PenciledInApp: App {
+    @Environment(\.scenePhase) private var scenePhase
+
     private let modelContainer: ModelContainer
 
     init() {
@@ -29,6 +31,21 @@ struct PenciledInApp: App {
             ContentView()
         }
         .modelContainer(modelContainer)
+        .onChange(of: scenePhase, initial: true) { _, phase in
+            if phase == .active {
+                removeDuplicateEntries()
+            }
+        }
+    }
+
+    /// Collapses copies of a title that two Apple TVs added while offline.
+    /// Runs each time the app becomes active, which picks up anything iCloud
+    /// delivered while it was in the background.
+    private func removeDuplicateEntries() {
+        let store = SwiftDataWatchlistStore(modelContext: modelContainer.mainContext)
+        // A failure here leaves the duplicates in place for the next attempt.
+        // The watchlist still works: the store always acts on the oldest copy.
+        _ = try? store.removeDuplicateEntries()
     }
 
     /// True when the app is hosting unit tests or was launched by a UI test.

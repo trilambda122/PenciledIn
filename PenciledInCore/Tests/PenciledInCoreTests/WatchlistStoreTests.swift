@@ -290,6 +290,150 @@ struct WatchlistStoreTests {
         #expect(try fixture.savedEntryCount() == 0)
     }
 
+    // MARK: Duplicates from sync
+
+    @Test("Cleanup on a list with no duplicates removes nothing")
+    func cleanupWithoutDuplicates() throws {
+        let fixture = try StoreFixture()
+        try fixture.store.add(tmdbID: 1, mediaType: .movie, title: "One", posterPath: nil)
+        try fixture.store.add(tmdbID: 2, mediaType: .tv, title: "Two", posterPath: nil)
+
+        #expect(try fixture.store.removeDuplicateEntries() == 0)
+        #expect(try fixture.savedEntryCount() == 2)
+    }
+
+    @Test("Cleanup on an empty list removes nothing")
+    func cleanupOnEmptyList() throws {
+        let fixture = try StoreFixture()
+
+        #expect(try fixture.store.removeDuplicateEntries() == 0)
+    }
+
+    @Test("Cleanup keeps the oldest copy of a title and removes the rest")
+    func cleanupKeepsOldest() throws {
+        let fixture = try StoreFixture()
+        try fixture.insertSyncedEntry(tmdbID: 603, title: "Newest", addedSecondsFromNow: -10)
+        try fixture.insertSyncedEntry(tmdbID: 603, title: "Oldest", addedSecondsFromNow: -300)
+        try fixture.insertSyncedEntry(tmdbID: 603, title: "Middle", addedSecondsFromNow: -100)
+
+        #expect(try fixture.store.removeDuplicateEntries() == 2)
+
+        #expect(try fixture.store.entries().map(\.title) == ["Oldest"])
+        #expect(try fixture.savedEntryCount() == 1)
+    }
+
+    @Test("Cleanup keeps the entry that lookups were already returning")
+    func cleanupKeepsTheEntryLookupReturns() throws {
+        let fixture = try StoreFixture()
+        try fixture.insertSyncedEntry(tmdbID: 603, addedSecondsFromNow: -10)
+        try fixture.insertSyncedEntry(tmdbID: 603, addedSecondsFromNow: -300)
+        let beforeCleanup = try #require(try fixture.store.entry(tmdbID: 603, mediaType: .movie))
+
+        try fixture.store.removeDuplicateEntries()
+
+        let afterCleanup = try #require(try fixture.store.entry(tmdbID: 603, mediaType: .movie))
+        #expect(afterCleanup.persistentModelID == beforeCleanup.persistentModelID)
+    }
+
+    @Test("A watched mark on a removed copy carries over to the kept entry")
+    func cleanupCarriesWatchedMark() throws {
+        let fixture = try StoreFixture()
+        try fixture.insertSyncedEntry(tmdbID: 603, addedSecondsFromNow: -300)
+        try fixture.insertSyncedEntry(
+            tmdbID: 603, addedSecondsFromNow: -100, watchedSecondsFromNow: -50)
+
+        try fixture.store.removeDuplicateEntries()
+
+        let entry = try #require(try fixture.store.entry(tmdbID: 603, mediaType: .movie))
+        #expect(entry.isWatched)
+        #expect(entry.dateWatched == fixture.clock.now.addingTimeInterval(-50))
+        #expect(entry.dateAdded == fixture.clock.now.addingTimeInterval(-300))
+    }
+
+    @Test("When several copies were watched, the earliest watched date is kept")
+    func cleanupKeepsEarliestWatchedDate() throws {
+        let fixture = try StoreFixture()
+        try fixture.insertSyncedEntry(
+            tmdbID: 603, addedSecondsFromNow: -300, watchedSecondsFromNow: -20)
+        try fixture.insertSyncedEntry(
+            tmdbID: 603, addedSecondsFromNow: -100, watchedSecondsFromNow: -80)
+
+        try fixture.store.removeDuplicateEntries()
+
+        let entry = try #require(try fixture.store.entry(tmdbID: 603, mediaType: .movie))
+        #expect(entry.dateWatched == fixture.clock.now.addingTimeInterval(-80))
+    }
+
+    @Test("A watched kept entry stays watched when its copy was not")
+    func cleanupKeepsWatchedOriginal() throws {
+        let fixture = try StoreFixture()
+        try fixture.insertSyncedEntry(
+            tmdbID: 603, addedSecondsFromNow: -300, watchedSecondsFromNow: -200)
+        try fixture.insertSyncedEntry(tmdbID: 603, addedSecondsFromNow: -100)
+
+        try fixture.store.removeDuplicateEntries()
+
+        let entry = try #require(try fixture.store.entry(tmdbID: 603, mediaType: .movie))
+        #expect(entry.isWatched)
+        #expect(entry.dateWatched == fixture.clock.now.addingTimeInterval(-200))
+    }
+
+    @Test("The kept entry takes a poster from a copy when it has none")
+    func cleanupFillsMissingPoster() throws {
+        let fixture = try StoreFixture()
+        try fixture.insertSyncedEntry(tmdbID: 603, addedSecondsFromNow: -300)
+        try fixture.insertSyncedEntry(
+            tmdbID: 603, posterPath: "/matrix.jpg", addedSecondsFromNow: -100)
+
+        try fixture.store.removeDuplicateEntries()
+
+        #expect(
+            try fixture.store.entry(tmdbID: 603, mediaType: .movie)?.posterPath == "/matrix.jpg")
+    }
+
+    @Test("Cleanup treats a movie and a TV show with the same number as different titles")
+    func cleanupRespectsMediaType() throws {
+        let fixture = try StoreFixture()
+        try fixture.insertSyncedEntry(tmdbID: 550, mediaType: .movie, addedSecondsFromNow: -300)
+        try fixture.insertSyncedEntry(tmdbID: 550, mediaType: .tv, addedSecondsFromNow: -100)
+
+        #expect(try fixture.store.removeDuplicateEntries() == 0)
+        #expect(try fixture.savedEntryCount() == 2)
+    }
+
+    @Test("Cleanup leaves other lists alone")
+    func cleanupRespectsLists() throws {
+        let fixture = try StoreFixture()
+        try fixture.insertSyncedEntry(tmdbID: 603, addedSecondsFromNow: -300)
+        try fixture.insertSyncedEntry(
+            tmdbID: 603, addedSecondsFromNow: -200, listID: "someone-else")
+        try fixture.insertSyncedEntry(
+            tmdbID: 603, addedSecondsFromNow: -100, listID: "someone-else")
+
+        // The household list has one copy; the other list's pair is not its concern.
+        #expect(try fixture.store.removeDuplicateEntries() == 0)
+        #expect(try fixture.savedEntryCount() == 3)
+
+        #expect(try fixture.store(forList: "someone-else").removeDuplicateEntries() == 1)
+        #expect(try fixture.savedEntryCount() == 2)
+    }
+
+    @Test("Cleanup handles several duplicated titles at once and is safe to repeat")
+    func cleanupMultipleTitlesAndRepeat() throws {
+        let fixture = try StoreFixture()
+        try fixture.insertSyncedEntry(tmdbID: 1, title: "One", addedSecondsFromNow: -500)
+        try fixture.insertSyncedEntry(tmdbID: 1, title: "One", addedSecondsFromNow: -400)
+        try fixture.insertSyncedEntry(tmdbID: 2, title: "Two", addedSecondsFromNow: -300)
+        try fixture.insertSyncedEntry(tmdbID: 2, title: "Two", addedSecondsFromNow: -200)
+        try fixture.insertSyncedEntry(tmdbID: 3, title: "Three", addedSecondsFromNow: -100)
+
+        #expect(try fixture.store.removeDuplicateEntries() == 2)
+        #expect(try fixture.store.removeDuplicateEntries() == 0)
+
+        #expect(try fixture.store.entries().map(\.title) == ["Three", "Two", "One"])
+        #expect(try fixture.savedEntryCount() == 3)
+    }
+
     // MARK: My services
 
     @Test("No services are selected at first")
