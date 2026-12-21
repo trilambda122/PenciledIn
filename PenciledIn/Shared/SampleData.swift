@@ -84,7 +84,9 @@
                 modelContainer: container,
                 catalog: catalog ?? SampleTitleCatalog(includePosters: includePosters),
                 recentSearches: InMemoryRecentSearchStore(recentSearches),
-                scores: SampleScoreSource())
+                scores: SampleScoreSource(),
+                streamingLinks: SampleStreamingLinkProvider(),
+                linkOpener: NoLinkOpener())
         }
     }
 
@@ -197,6 +199,29 @@
 
         func scores(tmdbID: Int, mediaType: MediaType) async -> Scores? {
             Self.scoresByTitleID["\(mediaType.rawValue)/\(tmdbID)"] ?? Scores.none
+        }
+    }
+
+    /// Ways to watch from fixed data, with no network. Titles not listed
+    /// have none.
+    nonisolated struct SampleStreamingLinkProvider: StreamingLinkProvider {
+        private static let linksByTitleID: [String: [(String, StreamingAccess, String?)]] = [
+            "movie/603": [
+                ("hbo", .subscription, "https://play.max.com/movie/the-matrix"),
+                ("apple", .rent, "https://tv.apple.com/us/movie/the-matrix/umc.cmc.sample"),
+            ],
+            "tv/1396": [("netflix", .subscription, "https://www.netflix.com/title/70143836")],
+            "tv/9004": [("hulu", .subscription, nil)],
+        ]
+
+        func options(tmdbID: Int, mediaType: MediaType) async throws -> [StreamingOption] {
+            let allowList = StandardLinkAllowList()
+            let links = Self.linksByTitleID["\(mediaType.rawValue)/\(tmdbID)"] ?? []
+            return links.compactMap { serviceID, access, link in
+                allowList.watchLink(serviceID: serviceID, receivedLink: link).map {
+                    StreamingOption(access: access, link: $0)
+                }
+            }
         }
     }
 #endif

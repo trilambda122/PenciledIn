@@ -12,15 +12,23 @@ final class AppDependencies {
     let watchlistViewModel: WatchlistViewModel
     let discoverViewModel: DiscoverViewModel
     let searchViewModel: SearchViewModel
+    /// Where a title can be watched, for the Detail screen's "Watch on" button.
+    let streamingLinks: any StreamingLinkProvider
+    /// Opens a title in a streaming app, through the link allow-list.
+    let watchLinkLauncher: WatchLinkLauncher
 
     init(
         modelContainer: ModelContainer,
         catalog: any TitleCatalog,
         recentSearches: any RecentSearchStore,
-        scores: any TitleScoreSource
+        scores: any TitleScoreSource,
+        streamingLinks: any StreamingLinkProvider,
+        linkOpener: any LinkOpener
     ) {
         self.modelContainer = modelContainer
         self.catalog = catalog
+        self.streamingLinks = streamingLinks
+        self.watchLinkLauncher = WatchLinkLauncher(opener: linkOpener)
         self.store = SwiftDataWatchlistStore(modelContext: modelContainer.mainContext)
         // One board, so scores fetched on one screen are known on the others.
         let scoreBoard = ScoreBoard(source: scores)
@@ -53,7 +61,10 @@ final class AppDependencies {
                 scores: CachedScoreSource(
                     catalog: services.catalog,
                     provider: services.scoreProvider,
-                    storage: FileScoreCacheStorage())
+                    storage: FileScoreCacheStorage()),
+                // Kept for the session, so reopening a title costs no request.
+                streamingLinks: CachedStreamingLinkProvider(provider: services.streamingLinks),
+                linkOpener: SystemLinkOpener()
             )
         }
 
@@ -62,7 +73,10 @@ final class AppDependencies {
                 modelContainer: makeContainer(.inMemory),
                 catalog: SampleTitleCatalog(includePosters: false),
                 recentSearches: InMemoryRecentSearchStore(SampleData.recentSearches),
-                scores: SampleScoreSource()
+                scores: SampleScoreSource(),
+                streamingLinks: SampleStreamingLinkProvider(),
+                // A test run never leaves the app.
+                linkOpener: NoLinkOpener()
             )
             if arguments.contains(LaunchArgument.seedWatchlist) {
                 SampleData.seed(dependencies.modelContainer, includePosters: false)
@@ -73,23 +87,31 @@ final class AppDependencies {
                 modelContainer: makeContainer(.inMemory),
                 catalog: UnconfiguredTitleCatalog(),
                 recentSearches: InMemoryRecentSearchStore(),
-                scores: NoScoreSource()
+                scores: NoScoreSource(),
+                streamingLinks: UnconfiguredStreamingLinkProvider(),
+                linkOpener: NoLinkOpener()
             )
         #endif
     }
 
-    /// The TMDB catalog and the OMDb score provider, or stand-ins that report
-    /// an error on every call when the build carries no keys. See
+    /// The TMDB catalog, the OMDb score provider and the streaming link
+    /// provider, or stand-ins that report an error on every call when the
+    /// build carries no keys. See
     /// `Config/Secrets.example.xcconfig`.
     private static func liveServices() -> (
-        catalog: any TitleCatalog, scoreProvider: any ScoreProvider
+        catalog: any TitleCatalog, scoreProvider: any ScoreProvider,
+        streamingLinks: any StreamingLinkProvider
     ) {
         guard let credentials = try? APICredentials(bundle: .main) else {
-            return (UnconfiguredTitleCatalog(), UnconfiguredScoreProvider())
+            return (
+                UnconfiguredTitleCatalog(), UnconfiguredScoreProvider(),
+                UnconfiguredStreamingLinkProvider()
+            )
         }
         return (
             TMDBTitleCatalog(readToken: credentials.tmdbReadToken),
-            OMDbScoreProvider(apiKey: credentials.omdbAPIKey)
+            OMDbScoreProvider(apiKey: credentials.omdbAPIKey),
+            StreamingAvailabilityLinkProvider(apiKey: credentials.streamingAvailabilityKey)
         )
     }
 
@@ -100,6 +122,11 @@ final class AppDependencies {
             fatalError("Could not create the model container: \(error)")
         }
     }
+}
+
+/// The opener for test runs: it opens nothing and says so.
+struct NoLinkOpener: LinkOpener {
+    func open(_ url: URL) async -> Bool { false }
 }
 
 /// Launch arguments the UI tests pass.
