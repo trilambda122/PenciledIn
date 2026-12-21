@@ -93,16 +93,16 @@ public final class SwiftDataWatchlistStore: WatchlistStore {
 
     // MARK: My services
 
-    public func subscribedServiceIDs() throws -> Set<String> {
-        Set(try serviceSelections().first?.serviceIDs ?? [])
+    public func subscribedProviderIDs() throws -> Set<Int> {
+        Set(try serviceSelections().first?.tmdbProviderIDs ?? [])
     }
 
-    public func setSubscribedServiceIDs(_ serviceIDs: Set<String>) throws {
+    public func setSubscribedProviderIDs(_ providerIDs: Set<Int>) throws {
         let selections = try serviceSelections()
-        let sortedIDs = serviceIDs.sorted()
+        let sortedIDs = providerIDs.sorted()
 
         if let current = selections.first {
-            current.serviceIDs = sortedIDs
+            current.tmdbProviderIDs = sortedIDs
             current.dateModified = now()
             // Remove any extra records left by two devices saving a first
             // selection while offline.
@@ -110,7 +110,7 @@ public final class SwiftDataWatchlistStore: WatchlistStore {
                 modelContext.delete(extra)
             }
         } else {
-            modelContext.insert(ServiceSelection(serviceIDs: sortedIDs, dateModified: now()))
+            modelContext.insert(ServiceSelection(tmdbProviderIDs: sortedIDs, dateModified: now()))
         }
         try save()
     }

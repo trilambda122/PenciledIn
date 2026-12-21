@@ -10,13 +10,15 @@ import SwiftData
 /// on the next write.
 @Model
 public final class ServiceSelection {
-    /// Identifiers of the subscribed services.
-    public internal(set) var serviceIDs: [String] = []
+    /// TMDB watch-provider identifiers of the subscribed services. These are
+    /// the `provider_id` values in TMDB's where-to-watch data, so the
+    /// "My Services" filter can match them directly.
+    public internal(set) var tmdbProviderIDs: [Int] = []
 
     public internal(set) var dateModified: Date = Date.distantPast
 
-    init(serviceIDs: [String], dateModified: Date) {
-        self.serviceIDs = serviceIDs
+    init(tmdbProviderIDs: [Int], dateModified: Date) {
+        self.tmdbProviderIDs = tmdbProviderIDs
         self.dateModified = dateModified
     }
 }

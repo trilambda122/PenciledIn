@@ -296,21 +296,21 @@ struct WatchlistStoreTests {
     func servicesStartEmpty() throws {
         let fixture = try StoreFixture()
 
-        #expect(try fixture.store.subscribedServiceIDs().isEmpty)
+        #expect(try fixture.store.subscribedProviderIDs().isEmpty)
     }
 
     @Test("The service selection is saved and can be replaced")
     func servicesSetAndReplace() throws {
         let fixture = try StoreFixture()
 
-        try fixture.store.setSubscribedServiceIDs(["netflix", "max"])
-        #expect(try fixture.store.subscribedServiceIDs() == ["netflix", "max"])
+        try fixture.store.setSubscribedProviderIDs([8, 1899])
+        #expect(try fixture.store.subscribedProviderIDs() == [8, 1899])
 
-        try fixture.store.setSubscribedServiceIDs(["hulu"])
-        #expect(try fixture.store.subscribedServiceIDs() == ["hulu"])
+        try fixture.store.setSubscribedProviderIDs([15])
+        #expect(try fixture.store.subscribedProviderIDs() == [15])
 
-        try fixture.store.setSubscribedServiceIDs([])
-        #expect(try fixture.store.subscribedServiceIDs().isEmpty)
+        try fixture.store.setSubscribedProviderIDs([])
+        #expect(try fixture.store.subscribedProviderIDs().isEmpty)
 
         let records = try ModelContext(fixture.container).fetch(
             FetchDescriptor<ServiceSelection>())
@@ -323,19 +323,19 @@ struct WatchlistStoreTests {
         let context = fixture.container.mainContext
         let older = fixture.clock.now.addingTimeInterval(-600)
         let newer = fixture.clock.now.addingTimeInterval(-60)
-        context.insert(ServiceSelection(serviceIDs: ["old"], dateModified: older))
-        context.insert(ServiceSelection(serviceIDs: ["new"], dateModified: newer))
+        context.insert(ServiceSelection(tmdbProviderIDs: [2], dateModified: older))
+        context.insert(ServiceSelection(tmdbProviderIDs: [8], dateModified: newer))
         try context.save()
 
         // Reading uses the most recently modified record.
-        #expect(try fixture.store.subscribedServiceIDs() == ["new"])
+        #expect(try fixture.store.subscribedProviderIDs() == [8])
 
         // Writing leaves exactly one record.
-        try fixture.store.setSubscribedServiceIDs(["chosen"])
+        try fixture.store.setSubscribedProviderIDs([337])
         let records = try ModelContext(fixture.container).fetch(
             FetchDescriptor<ServiceSelection>())
         #expect(records.count == 1)
-        #expect(records.first?.serviceIDs == ["chosen"])
+        #expect(records.first?.tmdbProviderIDs == [337])
         #expect(records.first?.dateModified == fixture.clock.now)
     }
 
@@ -344,7 +344,7 @@ struct WatchlistStoreTests {
         let fixture = try StoreFixture()
         try fixture.store.add(tmdbID: 603, mediaType: .movie, title: "The Matrix", posterPath: nil)
 
-        try fixture.store.setSubscribedServiceIDs(["netflix"])
+        try fixture.store.setSubscribedProviderIDs([8])
 
         #expect(try fixture.savedEntryCount() == 1)
     }

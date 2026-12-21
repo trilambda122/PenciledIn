@@ -41,9 +41,10 @@ public protocol WatchlistStore: AnyObject {
     /// Removes an entry from the list.
     func remove(_ entry: WatchlistEntry) throws
 
-    /// The services the household subscribes to. Empty until one is chosen.
-    func subscribedServiceIDs() throws -> Set<String>
+    /// The TMDB watch-provider identifiers of the services the household
+    /// subscribes to. Empty until one is chosen.
+    func subscribedProviderIDs() throws -> Set<Int>
 
     /// Replaces the "my services" selection.
-    func setSubscribedServiceIDs(_ serviceIDs: Set<String>) throws
+    func setSubscribedProviderIDs(_ providerIDs: Set<Int>) throws
 }
