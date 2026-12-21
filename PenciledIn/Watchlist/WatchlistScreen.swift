@@ -49,6 +49,13 @@ struct WatchlistScreen: View {
         .task(id: entries.map(\.titleID)) {
             await viewModel.loadAvailability(for: entries)
         }
+        // Scores are fetched for the poster focus rests on. Moving on before
+        // the pause ends cancels the fetch.
+        .task(id: focusedTitleID) {
+            if let entry = entries.first(where: { $0.titleID == focusedTitleID }) {
+                await viewModel.loadScores(for: entry)
+            }
+        }
         .task(id: serviceSelections.map(\.dateModified)) {
             viewModel.refreshSubscribedServices()
         }
@@ -132,6 +139,7 @@ struct WatchlistScreen: View {
             .buttonStyle(.pencilFocus)
             .focused($focusedTitleID, equals: entry.titleID)
             .accessibilityLabel(viewModel.accessibilityLabel(for: entry))
+            .accessibilityValue(viewModel.spokenScores(for: entry) ?? "")
             .accessibilityIdentifier("watchlist-poster-\(entry.titleID)")
 
             // The focused poster shows its title beneath it. The space is

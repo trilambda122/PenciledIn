@@ -4,8 +4,9 @@ import SwiftUI
 /// A title from TMDB on a Discover shelf or in the Search results.
 ///
 /// Selecting it adds the title to the watchlist. A title already on the list
-/// carries an "On your list" stub. The focused card shows a line about the
-/// title and, when it can be added, the handwritten "press to add".
+/// carries an "On your list" stub. The focused card shows its scores, or what
+/// it is until they arrive, and the handwritten "press to add" when it can be
+/// added.
 struct TitleCard: View {
     let title: TitleSummary
     let size: PosterSize
@@ -36,6 +37,7 @@ struct TitleCard: View {
             .buttonStyle(.pencilFocus)
             .focused($isFocused)
             .accessibilityLabel(browser.accessibilityLabel(for: title, isOnList: isOnList))
+            .accessibilityValue(browser.spokenScores(for: title) ?? "")
             .accessibilityHint(browser.accessibilityHint(isOnList: isOnList) ?? "")
             .accessibilityIdentifier(identifier)
 
@@ -54,6 +56,13 @@ struct TitleCard: View {
         }
         .frame(width: size.width)
         .zIndex(isFocused ? 1 : 0)
+        // Scores are fetched for the poster focus rests on. Moving on before
+        // the pause ends cancels the fetch.
+        .task(id: isFocused) {
+            if isFocused {
+                await browser.loadScores(for: title)
+            }
+        }
     }
 }
 

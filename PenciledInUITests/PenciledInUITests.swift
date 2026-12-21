@@ -103,6 +103,18 @@ extension AppUITests {
             #expect(abs(first.minY - second.minY) < 1)
         }
 
+        /// Scores come from the app's sample source, never from the network.
+        @Test func focusedPosterShowsItsScores() throws {
+            try launch()
+            defer { app.terminate() }
+            try focusNewestPoster()
+
+            let withScores = NSPredicate(
+                format: "identifier == %@ AND value == %@",
+                "watchlist-poster-movie/603", "IMDb 8.7, Rotten Tomatoes 83 percent")
+            #expect(app.buttons.matching(withScores).firstMatch.waitForExistence(timeout: 5))
+        }
+
         @Test func filteringToMoviesHidesTVShows() throws {
             try launch()
             defer { app.terminate() }

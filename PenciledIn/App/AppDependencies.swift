@@ -16,15 +16,20 @@ final class AppDependencies {
     init(
         modelContainer: ModelContainer,
         catalog: any TitleCatalog,
-        recentSearches: any RecentSearchStore
+        recentSearches: any RecentSearchStore,
+        scores: any TitleScoreSource
     ) {
         self.modelContainer = modelContainer
         self.catalog = catalog
         self.store = SwiftDataWatchlistStore(modelContext: modelContainer.mainContext)
-        self.watchlistViewModel = WatchlistViewModel(store: store, catalog: catalog)
-        self.discoverViewModel = DiscoverViewModel(store: store, catalog: catalog)
+        // One board, so scores fetched on one screen are known on the others.
+        let scoreBoard = ScoreBoard(source: scores)
+        self.watchlistViewModel = WatchlistViewModel(
+            store: store, catalog: catalog, scoreBoard: scoreBoard)
+        self.discoverViewModel = DiscoverViewModel(
+            store: store, catalog: catalog, scoreBoard: scoreBoard)
         self.searchViewModel = SearchViewModel(
-            store: store, catalog: catalog, recents: recentSearches)
+            store: store, catalog: catalog, recents: recentSearches, scoreBoard: scoreBoard)
     }
 
     /// The dependencies for this launch of the app.
@@ -39,11 +44,16 @@ final class AppDependencies {
             ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
 
         guard isUITest || isHostingUnitTests else {
+            let services = liveServices()
             return AppDependencies(
                 modelContainer: makeContainer(.cloudKit),
-                catalog: liveCatalog(),
+                catalog: services.catalog,
                 // Recent searches stay on this Apple TV; they are not synced.
-                recentSearches: UserDefaultsRecentSearchStore()
+                recentSearches: UserDefaultsRecentSearchStore(),
+                scores: CachedScoreSource(
+                    catalog: services.catalog,
+                    provider: services.scoreProvider,
+                    storage: FileScoreCacheStorage())
             )
         }
 
@@ -51,7 +61,8 @@ final class AppDependencies {
             let dependencies = AppDependencies(
                 modelContainer: makeContainer(.inMemory),
                 catalog: SampleTitleCatalog(includePosters: false),
-                recentSearches: InMemoryRecentSearchStore(SampleData.recentSearches)
+                recentSearches: InMemoryRecentSearchStore(SampleData.recentSearches),
+                scores: SampleScoreSource()
             )
             if arguments.contains(LaunchArgument.seedWatchlist) {
                 SampleData.seed(dependencies.modelContainer, includePosters: false)
@@ -61,18 +72,25 @@ final class AppDependencies {
             return AppDependencies(
                 modelContainer: makeContainer(.inMemory),
                 catalog: UnconfiguredTitleCatalog(),
-                recentSearches: InMemoryRecentSearchStore()
+                recentSearches: InMemoryRecentSearchStore(),
+                scores: NoScoreSource()
             )
         #endif
     }
 
-    /// The TMDB catalog, or a stand-in that reports an error on every call when
-    /// the build carries no key. See `Config/Secrets.example.xcconfig`.
-    private static func liveCatalog() -> any TitleCatalog {
+    /// The TMDB catalog and the OMDb score provider, or stand-ins that report
+    /// an error on every call when the build carries no keys. See
+    /// `Config/Secrets.example.xcconfig`.
+    private static func liveServices() -> (
+        catalog: any TitleCatalog, scoreProvider: any ScoreProvider
+    ) {
         guard let credentials = try? APICredentials(bundle: .main) else {
-            return UnconfiguredTitleCatalog()
+            return (UnconfiguredTitleCatalog(), UnconfiguredScoreProvider())
         }
-        return TMDBTitleCatalog(readToken: credentials.tmdbReadToken)
+        return (
+            TMDBTitleCatalog(readToken: credentials.tmdbReadToken),
+            OMDbScoreProvider(apiKey: credentials.omdbAPIKey)
+        )
     }
 
     private static func makeContainer(_ storage: PenciledInSchema.Storage) -> ModelContainer {

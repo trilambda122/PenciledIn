@@ -83,7 +83,8 @@
             return AppDependencies(
                 modelContainer: container,
                 catalog: catalog ?? SampleTitleCatalog(includePosters: includePosters),
-                recentSearches: InMemoryRecentSearchStore(recentSearches))
+                recentSearches: InMemoryRecentSearchStore(recentSearches),
+                scores: SampleScoreSource())
         }
     }
 
@@ -173,11 +174,29 @@
             return prepared(everything.filter { $0.title.localizedCaseInsensitiveContains(query) })
         }
 
+        func imdbID(tmdbID: Int, mediaType: MediaType) async throws -> String? { nil }
+
         func trendingThisWeek() async throws -> [TitleSummary] { prepared(Self.trending) }
         func nowPlaying() async throws -> [TitleSummary] { prepared(Self.nowPlaying) }
         func upcoming() async throws -> [TitleSummary] { prepared(Self.upcoming) }
         func detail(tmdbID: Int, mediaType: MediaType) async throws -> TitleDetail {
             throw TitleCatalogError.notFound
+        }
+    }
+
+    /// Scores from fixed data, with no network. Titles not listed have none.
+    nonisolated struct SampleScoreSource: TitleScoreSource {
+        private static let scoresByTitleID: [String: Scores] = [
+            "movie/603": Scores(imdb: 8.7, rottenTomatoes: 83, metacritic: 73),
+            "movie/604": Scores(imdb: 7.2, rottenTomatoes: 74, metacritic: 62),
+            "tv/1396": Scores(imdb: 9.5, rottenTomatoes: 96),
+            "tv/711": Scores(imdb: 6.8),
+            "movie/9101": Scores(imdb: 7.9, rottenTomatoes: 91),
+            "tv/9004": Scores(imdb: 8.1, rottenTomatoes: 94),
+        ]
+
+        func scores(tmdbID: Int, mediaType: MediaType) async -> Scores? {
+            Self.scoresByTitleID["\(mediaType.rawValue)/\(tmdbID)"] ?? Scores.none
         }
     }
 #endif
