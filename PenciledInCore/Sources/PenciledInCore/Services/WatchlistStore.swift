@@ -1,0 +1,49 @@
+import Foundation
+
+/// Why a watchlist write was refused.
+public enum WatchlistStoreError: Error, Equatable, Sendable {
+    /// The title is already on the list.
+    case alreadyOnList
+    /// The TMDB identifier is not a positive number.
+    case invalidTMDBID
+    /// The title is empty or only whitespace.
+    case emptyTitle
+}
+
+/// The only way to change the watchlist.
+///
+/// Screens read entries through SwiftData queries, so iCloud changes appear
+/// automatically. Every write goes through this protocol, where the rules are
+/// enforced: a title appears on a list once, and marking a title watched
+/// records the date.
+@MainActor
+public protocol WatchlistStore: AnyObject {
+    /// Adds a title to the list.
+    ///
+    /// - Throws: `WatchlistStoreError.alreadyOnList` if the list already holds
+    ///   an entry with the same TMDB identifier and media type.
+    @discardableResult
+    func add(tmdbID: Int, mediaType: MediaType, title: String, posterPath: String?) throws
+        -> WatchlistEntry
+
+    /// Every entry on the list, newest first.
+    func entries() throws -> [WatchlistEntry]
+
+    /// The entry for a title, or `nil` if it is not on the list.
+    func entry(tmdbID: Int, mediaType: MediaType) throws -> WatchlistEntry?
+
+    /// Marks an entry watched or unwatched.
+    ///
+    /// Marking watched records the current date. Marking an entry that is
+    /// already watched keeps its original date. Marking unwatched clears it.
+    func setWatched(_ isWatched: Bool, for entry: WatchlistEntry) throws
+
+    /// Removes an entry from the list.
+    func remove(_ entry: WatchlistEntry) throws
+
+    /// The services the household subscribes to. Empty until one is chosen.
+    func subscribedServiceIDs() throws -> Set<String>
+
+    /// Replaces the "my services" selection.
+    func setSubscribedServiceIDs(_ serviceIDs: Set<String>) throws
+}
