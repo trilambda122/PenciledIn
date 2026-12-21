@@ -1,0 +1,75 @@
+# Penciled In: web service notes
+
+Three web services supply data. Each sits behind a protocol in `PenciledInCore`. These notes were written during planning from general knowledge of the services, not from a live integration. Confirm every endpoint, parameter, and field against the provider's current documentation before relying on it, and save real sample responses into `Tests/Fixtures` with any key removed.
+
+## TMDB (The Movie Database): `TitleCatalog`
+
+- Documentation: https://developer.themoviedb.org
+- Base URL: `https://api.themoviedb.org/3`
+- Authentication: the API Read Access Token, sent as `Authorization: Bearer <token>`. Keep it out of the query string. A live call to `/authentication` with this token succeeded on 2026-12-21.
+- Terms: free for non-commercial use, with attribution in the app.
+
+Expected uses:
+
+| Need | Endpoint |
+| --- | --- |
+| Search movies and TV together | `/search/multi` |
+| Trending this week | `/trending/all/week` |
+| Now playing in theaters | `/movie/now_playing` |
+| Coming soon | `/movie/upcoming` |
+| Movie detail | `/movie/{id}` with `append_to_response=credits,videos,watch/providers,external_ids,images` |
+| TV detail | `/tv/{id}` with the same `append_to_response` |
+| Image sizes and base URL | `/configuration` |
+
+Notes:
+
+- `/search/multi` also returns people. Filter to `media_type` of `movie` or `tv`.
+- Where-to-watch data arrives under `watch/providers`, keyed by country. Use `US`. It is supplied by JustWatch and requires the JustWatch credit.
+- The IMDb ID needed for OMDb is in `external_ids`.
+- Title logo art for the Detail screen is in `images.logos`. Prefer an English logo; fall back to text.
+- Poster and backdrop paths are relative. Build full URLs from the image base URL and a size.
+
+## OMDb: `ScoreProvider`
+
+- Documentation: https://www.omdbapi.com
+- Base URL: `https://www.omdbapi.com/`
+- Authentication: the key is a query parameter, `apikey`. Because the key is in the URL, never log an OMDb request URL.
+- Lookup: by IMDb ID, with the `i` parameter. A live lookup of `tt0111161` with this key succeeded on 2026-12-21.
+- Free tier: about 1,000 requests a day.
+
+Notes:
+
+- Scores arrive in a `Ratings` array as source and value pairs. Expect IMDb, Rotten Tomatoes, and Metacritic for movies.
+- For TV series, usually only the IMDb rating is present. Show only the scores that are returned.
+- Values are strings in different formats, such as `8.1/10`, `94%`, and `82/100`. Parse each defensively.
+- A failed lookup returns HTTP 200 with `Response` set to `False`. Handle that as "no scores", not as an error screen.
+- Cache scores per title for at least a day, in memory and on disk, to stay under the quota.
+
+## Streaming Availability API: `StreamingLinkProvider`
+
+- Source: https://github.com/movieofthenight/streaming-availability-api
+- Purpose: per-title links that open a title inside a streaming app.
+- Documentation: https://docs.movieofthenight.com (checked 2026-12-21).
+- **This project uses a direct key**, issued by the provider's Developers Platform: base URL `https://api.movieofthenight.com/v4`, header `X-API-Key`. A live lookup of `tt0068646` with this key succeeded on 2026-12-21.
+- Not used here: a key issued through RapidAPI would use base URL `https://streaming-availability.p.rapidapi.com` (no `/v4`) and the header `X-RapidAPI-Key`.
+- Lookup: `GET /shows/{id}`. The ID is an IMDb ID such as `tt0068646`, or a TMDB ID written as `movie/<id>` for a movie and `tv/<id>` for a series.
+- Parameters: `country=us` to return only US availability, and `series_granularity=show` to leave out season and episode data. Both keep the response small.
+- The response holds `streamingOptions`, keyed by country code, each an array of options with the service, a deep link, and a price for rent or buy. Confirm the exact field names from a live response and save one as a fixture.
+- The free plan has a request cap. Confirm the number on the provider's dashboard.
+
+Rules for links:
+
+- Never open a returned link directly. Pass it through `LinkAllowList`, which checks the scheme and host against the known streaming services.
+- Try the title link first. If the system reports the link cannot be opened, open the streaming app's home instead.
+- Netflix is reported to have stopped accepting title links on Apple TV in September 2025. Expect the fallback for Netflix, and confirm on a real device.
+- Request the link only when the viewer opens the Detail screen, not for every poster, to conserve the free quota.
+
+## Alternative for streaming links
+
+Watchmode (https://api.watchmode.com/docs) has links built for Apple TV, but only on paid plans. It is the fallback if the free service's links prove unreliable on tvOS.
+
+## Failure behavior for all three
+
+- Time out requests after a few seconds; the interface must stay responsive.
+- A failure in scores or streaming links never blocks the Detail screen. Show what is available.
+- Never show a raw error from a service to the viewer.
