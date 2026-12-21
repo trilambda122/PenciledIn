@@ -22,6 +22,29 @@ struct PenciledInTests {
         }
     }
 
+    /// The privacy manifest ships in the app and says what `docs/SECURITY.md`
+    /// promises: no tracking, no collected data, and one required-reason API,
+    /// `UserDefaults`, read and written only by the app itself (recent
+    /// searches).
+    @Test func privacyManifestIsBundledAndAccurate() throws {
+        let url = try #require(
+            Bundle.main.url(forResource: "PrivacyInfo", withExtension: "xcprivacy"))
+        let manifest = try #require(
+            try PropertyListSerialization.propertyList(from: Data(contentsOf: url), format: nil)
+                as? [String: Any])
+
+        #expect(manifest["NSPrivacyTracking"] as? Bool == false)
+        #expect((manifest["NSPrivacyTrackingDomains"] as? [String])?.isEmpty == true)
+        #expect((manifest["NSPrivacyCollectedDataTypes"] as? [Any])?.isEmpty == true)
+
+        let accessed = try #require(manifest["NSPrivacyAccessedAPITypes"] as? [[String: Any]])
+        #expect(accessed.count == 1)
+        #expect(
+            accessed.first?["NSPrivacyAccessedAPIType"] as? String
+                == "NSPrivacyAccessedAPICategoryUserDefaults")
+        #expect(accessed.first?["NSPrivacyAccessedAPITypeReasons"] as? [String] == ["CA92.1"])
+    }
+
     /// App Transport Security must stay fully on: no exceptions of any kind.
     @Test func appTransportSecurityHasNoExceptions() {
         #expect(Bundle.main.object(forInfoDictionaryKey: "NSAppTransportSecurity") == nil)

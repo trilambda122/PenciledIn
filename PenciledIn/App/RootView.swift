@@ -1,29 +1,46 @@
 import PenciledInCore
 import SwiftUI
 
+/// The app's four top-level screens.
+enum AppTab: Hashable {
+    case watchlist
+    case discover
+    case search
+    case settings
+}
+
 /// The system tab bar with the app's four top-level screens.
 struct RootView: View {
     let dependencies: AppDependencies
 
+    @State private var selection: AppTab
+
+    /// - Parameter tab: The tab shown first. Previews use it to show a screen
+    ///   under the tab bar.
+    init(dependencies: AppDependencies, tab: AppTab = .watchlist) {
+        self.dependencies = dependencies
+        self._selection = State(initialValue: tab)
+    }
+
     var body: some View {
         // Text-only tabs, as in the mockups.
-        TabView {
-            Tab {
+        TabView(selection: $selection) {
+            Tab(value: AppTab.watchlist) {
                 WatchlistScreen(viewModel: dependencies.watchlistViewModel)
             } label: {
                 Text("Watchlist")
             }
-            Tab {
-                PlaceholderScreen(title: "Discover")
+            Tab(value: AppTab.discover) {
+                DiscoverScreen(viewModel: dependencies.discoverViewModel)
             } label: {
                 Text("Discover")
             }
-            Tab {
-                PlaceholderScreen(title: "Search")
+            Tab(value: AppTab.search) {
+                SearchScreen(viewModel: dependencies.searchViewModel)
             } label: {
                 Text("Search")
             }
-            Tab {
+            Tab(value: AppTab.settings) {
                 PlaceholderScreen(title: "Settings")
             } label: {
                 Text("Settings")

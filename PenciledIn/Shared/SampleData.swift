@@ -65,17 +65,25 @@
             try? store.setSubscribedProviderIDs([8, 1899])
         }
 
+        /// The recent searches a test or preview starts with.
+        static let recentSearches = ["matrix", "harbor"]
+
         /// Dependencies on an in-memory store, for previews.
-        static func dependencies(seeded: Bool = true, includePosters: Bool = false)
-            -> AppDependencies
-        {
+        static func dependencies(
+            seeded: Bool = true,
+            includePosters: Bool = false,
+            catalog: (any TitleCatalog)? = nil
+        ) -> AppDependencies {
             guard let container = try? PenciledInSchema.makeContainer(storage: .inMemory) else {
                 fatalError("Could not create the preview model container")
             }
             if seeded {
                 seed(container, includePosters: includePosters)
             }
-            return AppDependencies(modelContainer: container, catalog: SampleTitleCatalog())
+            return AppDependencies(
+                modelContainer: container,
+                catalog: catalog ?? SampleTitleCatalog(includePosters: includePosters),
+                recentSearches: InMemoryRecentSearchStore(recentSearches))
         }
     }
 
@@ -101,10 +109,73 @@
             Self.availabilityByTitleID["\(mediaType.rawValue)/\(tmdbID)"] ?? .none
         }
 
-        func search(_ query: String) async throws -> [TitleSummary] { [] }
-        func trendingThisWeek() async throws -> [TitleSummary] { [] }
-        func nowPlaying() async throws -> [TitleSummary] { [] }
-        func upcoming() async throws -> [TitleSummary] { [] }
+        /// Pass `false` in tests, so no poster is fetched from the network.
+        let includePosters: Bool
+
+        private static func summary(
+            _ tmdbID: Int, _ mediaType: MediaType, _ title: String, _ year: Int,
+            poster: String? = nil
+        ) -> TitleSummary {
+            TitleSummary(
+                tmdbID: tmdbID, mediaType: mediaType, title: title, posterPath: poster,
+                releaseYear: year)
+        }
+
+        private static let matrix = summary(
+            603, .movie, "The Matrix", 1999, poster: "/dXNAPwY7VrqMAo51EKhhCJfaGb5.jpg")
+        private static let reloaded = summary(
+            604, .movie, "The Matrix Reloaded", 2003, poster: "/8xEVAe84zlL9rkfYT6dZXero4KK.jpg")
+        private static let threatMatrix = summary(
+            711, .tv, "Threat Matrix", 2003, poster: "/xOeA42Rc9EiIe0dGnwywLqYKetG.jpg")
+        private static let breakingBad = summary(
+            1396, .tv, "Breaking Bad", 2008, poster: "/anFx9aTOOYqgS3v7x3R84Kz67ly.jpg")
+        private static let dune = summary(
+            1_170_608, .movie, "Dune: Part Three", 2026, poster: "/d43fvHQsIMa4kpyhKXw0haEJIvI.jpg")
+        private static let harborLights = summary(9004, .tv, "Harbor Lights", 2025)
+
+        private static let trending = [
+            summary(9101, .movie, "Copper Season", 2026), breakingBad, dune, matrix,
+            summary(9102, .tv, "Low Orbit", 2026), threatMatrix,
+            summary(9103, .movie, "Signal Fire", 2026), harborLights,
+            summary(9104, .tv, "Blue Hour Diner", 2025), summary(9105, .movie, "Verge", 2026),
+        ]
+        private static let nowPlaying = [
+            summary(9201, .movie, "Atlas of Small Things", 2026),
+            summary(9202, .movie, "Greywater", 2026), dune,
+            summary(9203, .movie, "Lantern Year", 2026),
+            summary(9204, .movie, "Static Bloom", 2026), reloaded,
+            summary(9205, .movie, "Winterline", 2026), summary(9206, .movie, "Hollow Mile", 2026),
+            summary(9207, .movie, "Fathoms", 2026),
+        ]
+        private static let upcoming = [
+            summary(9301, .movie, "The Orchard Road", 2027),
+            summary(9302, .movie, "Ninth Tide", 2027),
+            summary(9303, .movie, "Night Ferry", 2027),
+            summary(9304, .movie, "Understory", 2027),
+            summary(9305, .movie, "Kestrel", 2027), summary(9306, .movie, "Quiet Engines", 2027),
+            summary(9307, .movie, "Ridgeline", 2027), summary(9308, .movie, "Glasswork", 2027),
+        ]
+
+        private func prepared(_ titles: [TitleSummary]) -> [TitleSummary] {
+            guard !includePosters else { return titles }
+            return titles.map {
+                TitleSummary(
+                    tmdbID: $0.tmdbID, mediaType: $0.mediaType, title: $0.title,
+                    releaseYear: $0.releaseYear)
+            }
+        }
+
+        /// Every sample title whose name contains the search.
+        func search(_ query: String) async throws -> [TitleSummary] {
+            var seen: Set<String> = []
+            let everything = (Self.trending + Self.nowPlaying + Self.upcoming)
+                .filter { seen.insert($0.id).inserted }
+            return prepared(everything.filter { $0.title.localizedCaseInsensitiveContains(query) })
+        }
+
+        func trendingThisWeek() async throws -> [TitleSummary] { prepared(Self.trending) }
+        func nowPlaying() async throws -> [TitleSummary] { prepared(Self.nowPlaying) }
+        func upcoming() async throws -> [TitleSummary] { prepared(Self.upcoming) }
         func detail(tmdbID: Int, mediaType: MediaType) async throws -> TitleDetail {
             throw TitleCatalogError.notFound
         }

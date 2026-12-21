@@ -10,12 +10,21 @@ final class AppDependencies {
     let store: SwiftDataWatchlistStore
     let catalog: any TitleCatalog
     let watchlistViewModel: WatchlistViewModel
+    let discoverViewModel: DiscoverViewModel
+    let searchViewModel: SearchViewModel
 
-    init(modelContainer: ModelContainer, catalog: any TitleCatalog) {
+    init(
+        modelContainer: ModelContainer,
+        catalog: any TitleCatalog,
+        recentSearches: any RecentSearchStore
+    ) {
         self.modelContainer = modelContainer
         self.catalog = catalog
         self.store = SwiftDataWatchlistStore(modelContext: modelContainer.mainContext)
         self.watchlistViewModel = WatchlistViewModel(store: store, catalog: catalog)
+        self.discoverViewModel = DiscoverViewModel(store: store, catalog: catalog)
+        self.searchViewModel = SearchViewModel(
+            store: store, catalog: catalog, recents: recentSearches)
     }
 
     /// The dependencies for this launch of the app.
@@ -32,14 +41,17 @@ final class AppDependencies {
         guard isUITest || isHostingUnitTests else {
             return AppDependencies(
                 modelContainer: makeContainer(.cloudKit),
-                catalog: liveCatalog()
+                catalog: liveCatalog(),
+                // Recent searches stay on this Apple TV; they are not synced.
+                recentSearches: UserDefaultsRecentSearchStore()
             )
         }
 
         #if DEBUG
             let dependencies = AppDependencies(
                 modelContainer: makeContainer(.inMemory),
-                catalog: SampleTitleCatalog()
+                catalog: SampleTitleCatalog(includePosters: false),
+                recentSearches: InMemoryRecentSearchStore(SampleData.recentSearches)
             )
             if arguments.contains(LaunchArgument.seedWatchlist) {
                 SampleData.seed(dependencies.modelContainer, includePosters: false)
@@ -48,7 +60,8 @@ final class AppDependencies {
         #else
             return AppDependencies(
                 modelContainer: makeContainer(.inMemory),
-                catalog: UnconfiguredTitleCatalog()
+                catalog: UnconfiguredTitleCatalog(),
+                recentSearches: InMemoryRecentSearchStore()
             )
         #endif
     }

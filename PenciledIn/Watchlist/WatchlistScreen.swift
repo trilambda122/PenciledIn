@@ -233,39 +233,9 @@ struct WatchlistEmptyView: View {
     let state: WatchlistEmptyState
 
     var body: some View {
-        VStack(spacing: 26) {
-            sketch
-            Text(state.title)
-                .font(.shelfHeading)
-                .textCase(.uppercase)
-                .foregroundStyle(Palette.textPrimary)
-            Text(state.message)
-                .font(.bodyText)
-                .foregroundStyle(Palette.textSecondary)
-                .multilineTextAlignment(.center)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.top, 110)
-        .accessibilityElement(children: .combine)
-        .accessibilityIdentifier("watchlist-empty")
-    }
-
-    /// Three blank posters, loosely fanned, as if sketched on a pad.
-    private var sketch: some View {
-        ZStack {
-            blankPoster.rotationEffect(.degrees(-9)).offset(x: -92, y: 10)
-            blankPoster.rotationEffect(.degrees(7)).offset(x: 92, y: 12)
-            blankPoster
-        }
-        .frame(height: 250)
-        .accessibilityHidden(true)
-    }
-
-    private var blankPoster: some View {
-        PosterPlaceholder(title: nil)
-            .frame(width: 150, height: 225)
-            .clipShape(RoundedRectangle(cornerRadius: PosterSize.cornerRadius))
-            .shadow(color: .black.opacity(0.5), radius: 10, y: 6)
+        SketchMessage(title: state.title, message: state.message)
+            .padding(.top, 110)
+            .accessibilityIdentifier("watchlist-empty")
     }
 }
 
