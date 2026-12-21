@@ -88,6 +88,19 @@ public struct TMDBTitleCatalog: TitleCatalog {
         return availability
     }
 
+    public func imdbID(tmdbID: Int, mediaType: MediaType) async throws -> String? {
+        guard tmdbID > 0 else { throw TitleCatalogError.notFound }
+
+        let response = try await get(
+            "/\(mediaType.rawValue)/\(tmdbID)/external_ids",
+            query: [],
+            as: TMDBExternalIDsResponse.self
+        )
+        // An answer about another title is not an answer.
+        guard response.id == tmdbID else { throw TitleCatalogError.malformedResponse }
+        return ResponseSanitizer.imdbID(response.imdbID)
+    }
+
     // MARK: Requests
 
     private func movieList(_ path: String) async throws -> [TitleSummary] {

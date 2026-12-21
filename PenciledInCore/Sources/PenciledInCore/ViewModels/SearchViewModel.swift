@@ -35,6 +35,7 @@ public final class SearchViewModel: TitleBrowsing {
     public private(set) var recentSearches: [String]
     public private(set) var errorMessage: String?
     public let listID: String
+    public let scoreBoard: ScoreBoard
 
     /// The search the current results or failure belong to.
     private var answeredQuery: String?
@@ -50,6 +51,7 @@ public final class SearchViewModel: TitleBrowsing {
         store: any WatchlistStore,
         catalog: any TitleCatalog,
         recents: any RecentSearchStore,
+        scoreBoard: ScoreBoard = ScoreBoard(),
         listID: String = WatchlistEntry.defaultListID,
         pause: Duration = .milliseconds(400)
     ) {
@@ -57,6 +59,7 @@ public final class SearchViewModel: TitleBrowsing {
         self.catalog = catalog
         self.recents = recents
         self.listID = listID
+        self.scoreBoard = scoreBoard
         self.pause = pause
         self.recentSearches = recents.recentSearches()
     }

@@ -5,6 +5,14 @@ import Testing
 
 /// Loads a saved sample response. Fixtures hold real responses with no key.
 enum Fixture {
+    static func omdb(_ name: String) throws -> Data {
+        let url = try #require(
+            Bundle.module.url(
+                forResource: name, withExtension: "json", subdirectory: "Fixtures/omdb"),
+            "Missing fixture omdb/\(name).json")
+        return try Data(contentsOf: url)
+    }
+
     static func tmdb(_ name: String) throws -> Data {
         let url = try #require(
             Bundle.module.url(
@@ -67,6 +75,7 @@ func json(_ object: Any) throws -> Data {
 enum CatalogCall: String, CaseIterable, Sendable, CustomTestStringConvertible {
     case search, trendingThisWeek, nowPlaying, upcoming, movieDetail, tvDetail
     case movieAvailability, tvAvailability
+    case movieIMDbID, tvIMDbID
 
     var testDescription: String { rawValue }
 
@@ -75,13 +84,14 @@ enum CatalogCall: String, CaseIterable, Sendable, CustomTestStringConvertible {
         switch self {
         case .search, .trendingThisWeek, .nowPlaying, .upcoming: true
         case .movieDetail, .tvDetail, .movieAvailability, .tvAvailability: false
+        case .movieIMDbID, .tvIMDbID: false
         }
     }
 
     /// The title a single-title call asks for.
     var tmdbID: Int {
         switch self {
-        case .tvDetail, .tvAvailability: 1396
+        case .tvDetail, .tvAvailability, .tvIMDbID: 1396
         default: 603
         }
     }
@@ -96,6 +106,8 @@ enum CatalogCall: String, CaseIterable, Sendable, CustomTestStringConvertible {
         case .tvDetail: _ = try await catalog.detail(tmdbID: 1396, mediaType: .tv)
         case .movieAvailability: _ = try await catalog.availability(tmdbID: 603, mediaType: .movie)
         case .tvAvailability: _ = try await catalog.availability(tmdbID: 1396, mediaType: .tv)
+        case .movieIMDbID: _ = try await catalog.imdbID(tmdbID: 603, mediaType: .movie)
+        case .tvIMDbID: _ = try await catalog.imdbID(tmdbID: 1396, mediaType: .tv)
         }
     }
 }

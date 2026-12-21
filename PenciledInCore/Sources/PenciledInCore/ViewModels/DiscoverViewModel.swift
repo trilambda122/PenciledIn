@@ -42,6 +42,7 @@ public final class DiscoverViewModel: TitleBrowsing {
 
     public private(set) var errorMessage: String?
     public let listID: String
+    public let scoreBoard: ScoreBoard
 
     private var contents: [DiscoverShelf: ShelfContent] = [:]
     private var loadedAt: [DiscoverShelf: Date] = [:]
@@ -54,12 +55,14 @@ public final class DiscoverViewModel: TitleBrowsing {
     public init(
         store: any WatchlistStore,
         catalog: any TitleCatalog,
+        scoreBoard: ScoreBoard = ScoreBoard(),
         listID: String = WatchlistEntry.defaultListID,
         now: @escaping () -> Date = Date.init
     ) {
         self.store = store
         self.catalog = catalog
         self.listID = listID
+        self.scoreBoard = scoreBoard
         self.now = now
     }
 

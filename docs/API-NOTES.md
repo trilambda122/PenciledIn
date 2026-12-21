@@ -20,6 +20,7 @@ Expected uses:
 | Movie detail | `/movie/{id}` with `append_to_response=credits,videos,watch/providers,external_ids,images` |
 | TV detail | `/tv/{id}` with the same `append_to_response` |
 | Where to watch, for the Watchlist's service stubs and My Services filter | `/movie/{id}/watch/providers` and `/tv/{id}/watch/providers` |
+| IMDb ID of a title in a list, for looking up its scores | `/movie/{id}/external_ids` and `/tv/{id}/external_ids` |
 | Image sizes and base URL | `/configuration` |
 
 Status: implemented as `TMDBTitleCatalog` and confirmed against the live service on 2026-12-21. Saved responses are in `PenciledInCore/Tests/PenciledInCoreTests/Fixtures/tmdb`.
@@ -53,6 +54,15 @@ Notes:
 - Values are strings in different formats, such as `8.1/10`, `94%`, and `82/100`. Parse each defensively.
 - A failed lookup returns HTTP 200 with `Response` set to `False`. Handle that as "no scores", not as an error screen.
 - Cache scores per title for at least a day, in memory and on disk, to stay under the quota.
+
+Status: implemented as `OMDbScoreProvider` behind `CachedScoreSource`, and confirmed against the live service on 2026-12-21. Saved responses are in `PenciledInCore/Tests/PenciledInCoreTests/Fixtures/omdb`, with the `Poster` field removed because it is never read.
+
+- Scores are fetched only for the poster that focus rests on, after a short pause, not for every poster on screen.
+- A first lookup costs two requests: TMDB for the IMDb ID, which is then kept, and OMDb for the scores.
+- Scores are kept for 24 hours in `Caches/scores.json`. The file holds scores and public identifiers only.
+- The app counts its OMDb requests per day (UTC) and stops at 900. Past that, only cached scores are shown until the next day.
+- A rejected key and an exhausted quota both arrive as HTTP 401. Either way the poster shows no scores; nothing is reported to the viewer.
+- The request URL contains the key, so it is never logged and never included in an error.
 
 ## Streaming Availability API: `StreamingLinkProvider`
 

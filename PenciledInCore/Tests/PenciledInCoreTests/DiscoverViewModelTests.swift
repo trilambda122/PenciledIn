@@ -289,4 +289,57 @@ struct DiscoverViewModelTests {
         #expect(viewModel.accessibilityHint(isOnList: false) == "Adds it to your watchlist.")
         #expect(viewModel.accessibilityHint(isOnList: true) == nil)
     }
+
+    // MARK: Scores
+
+    @Test("The focused card shows its scores once they are known")
+    func captionShowsScores() async {
+        let source = FakeTitleScoreSource(["movie/603": SampleScores.matrix])
+        let board = ScoreBoard(source: source, pause: .zero)
+        let viewModel = DiscoverViewModel(
+            store: fixture.store, catalog: FakeBrowseCatalog(), scoreBoard: board)
+        #expect(viewModel.caption(for: SampleTitles.matrix) == "Movie · 1999")
+        #expect(viewModel.spokenScores(for: SampleTitles.matrix) == nil)
+
+        await viewModel.loadScores(for: SampleTitles.matrix)
+
+        #expect(viewModel.caption(for: SampleTitles.matrix) == "IMDb 8.7 · RT 83%")
+        #expect(
+            viewModel.spokenScores(for: SampleTitles.matrix)
+                == "IMDb 8.7, Rotten Tomatoes 83 percent")
+        // Another title is unaffected, including one sharing the number.
+        #expect(viewModel.caption(for: SampleTitles.tv603) == "TV Show")
+    }
+
+    @Test("A title with no scores keeps its plain caption")
+    func captionWithoutScores() async {
+        let board = ScoreBoard(source: FakeTitleScoreSource(), pause: .zero)
+        let viewModel = DiscoverViewModel(
+            store: fixture.store, catalog: FakeBrowseCatalog(), scoreBoard: board)
+        await viewModel.loadScores(for: SampleTitles.breakingBad)
+        #expect(viewModel.caption(for: SampleTitles.breakingBad) == "TV Show · 2008")
+        #expect(viewModel.spokenScores(for: SampleTitles.breakingBad) == nil)
+    }
+
+    @Test("Scores fetched on one screen are known on the others")
+    func scoresAreShared() async {
+        let source = FakeTitleScoreSource(["movie/603": SampleScores.matrix])
+        let board = ScoreBoard(source: source, pause: .zero)
+        let discover = DiscoverViewModel(
+            store: fixture.store, catalog: FakeBrowseCatalog(), scoreBoard: board)
+        let search = SearchViewModel(
+            store: fixture.store, catalog: FakeBrowseCatalog(),
+            recents: InMemoryRecentSearchStore(), scoreBoard: board)
+        let watchlist = WatchlistViewModel(
+            store: fixture.store, catalog: FakeBrowseCatalog(), scoreBoard: board)
+
+        await discover.loadScores(for: SampleTitles.matrix)
+        await search.loadScores(for: SampleTitles.matrix)
+        discover.add(SampleTitles.matrix)
+        let entry = try? fixture.store.entry(tmdbID: 603, mediaType: .movie)
+
+        #expect(search.caption(for: SampleTitles.matrix) == "IMDb 8.7 · RT 83%")
+        #expect(entry.map { watchlist.caption(for: $0) } == "IMDb 8.7 · RT 83%")
+        #expect(await source.requests.count == 1)
+    }
 }

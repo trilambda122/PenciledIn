@@ -45,6 +45,7 @@ actor FakeTitleCatalog: TitleCatalog {
     func detail(tmdbID: Int, mediaType: MediaType) async throws -> TitleDetail {
         throw TitleCatalogError.notFound
     }
+    func imdbID(tmdbID: Int, mediaType: MediaType) async throws -> String? { nil }
 }
 
 /// A store whose every write fails, for checking the error message.
@@ -458,6 +459,32 @@ struct WatchlistViewModelTests {
         #expect(viewModel.caption(for: scenario.oldMovie) == "Movie")
         #expect(viewModel.caption(for: scenario.oldShow) == "TV Show")
         #expect(viewModel.caption(for: scenario.watchedMovie) == "Movie · Watched")
+    }
+
+    @Test("The focused poster's caption shows its scores once they are known")
+    func captionShowsScores() async throws {
+        let scenario = try Scenario()
+        let source = FakeTitleScoreSource([
+            "movie/1": SampleScores.matrix, "movie/3": Scores(imdb: 6.1),
+        ])
+        let viewModel = WatchlistViewModel(
+            store: scenario.fixture.store, catalog: FakeTitleCatalog(),
+            scoreBoard: ScoreBoard(source: source, pause: .zero))
+        #expect(viewModel.spokenScores(for: scenario.oldMovie) == nil)
+
+        await viewModel.loadScores(for: scenario.oldMovie)
+        await viewModel.loadScores(for: scenario.oldShow)
+        await viewModel.loadScores(for: scenario.watchedMovie)
+
+        #expect(viewModel.caption(for: scenario.oldMovie) == "IMDb 8.7 · RT 83%")
+        #expect(
+            viewModel.spokenScores(for: scenario.oldMovie)
+                == "IMDb 8.7, Rotten Tomatoes 83 percent")
+        // No scores for the show: the plain caption stays.
+        #expect(viewModel.caption(for: scenario.oldShow) == "TV Show")
+        #expect(viewModel.spokenScores(for: scenario.oldShow) == nil)
+        #expect(viewModel.caption(for: scenario.watchedMovie) == "IMDb 6.1")
+        #expect(await source.requests == ["movie/1", "tv/2", "movie/3"])
     }
 
     @Test("VoiceOver reads the title, the media type, and watched or unwatched")

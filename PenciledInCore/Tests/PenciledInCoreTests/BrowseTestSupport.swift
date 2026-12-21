@@ -80,6 +80,7 @@ actor FakeBrowseCatalog: TitleCatalog {
     func availability(tmdbID: Int, mediaType: MediaType) async throws -> WatchAvailability {
         .none
     }
+    func imdbID(tmdbID: Int, mediaType: MediaType) async throws -> String? { nil }
 }
 
 enum SampleTitles {

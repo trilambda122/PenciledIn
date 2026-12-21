@@ -238,4 +238,52 @@ struct TMDBDecodingTests {
 
         #expect(try await catalog.detail(tmdbID: 603, mediaType: .movie).availability.isEmpty)
     }
+
+    // MARK: IMDb identifiers
+
+    @Test("A movie's IMDb identifier")
+    func movieIMDbID() async throws {
+        let (catalog, transport) = makeCatalog(body: try Fixture.tmdb("movie-external-ids"))
+        #expect(try await catalog.imdbID(tmdbID: 603, mediaType: .movie) == "tt0133093")
+
+        let request = try #require(await transport.requests.first)
+        #expect(request.url?.path() == "/3/movie/603/external_ids")
+        #expect(request.url?.query() == nil)
+    }
+
+    @Test("A TV show's IMDb identifier")
+    func tvIMDbID() async throws {
+        let (catalog, transport) = makeCatalog(body: try Fixture.tmdb("tv-external-ids"))
+        #expect(try await catalog.imdbID(tmdbID: 1396, mediaType: .tv) == "tt0903747")
+        #expect(await transport.requests.first?.url?.path() == "/3/tv/1396/external_ids")
+    }
+
+    @Test(
+        "A missing or unusable IMDb identifier is no identifier",
+        arguments: [
+            #"{"id": 603, "imdb_id": null}"#, #"{"id": 603}"#, #"{"id": 603, "imdb_id": ""}"#,
+            #"{"id": 603, "imdb_id": 133093}"#, #"{"id": 603, "imdb_id": "tt0133093&apikey=x"}"#,
+            #"{"id": 603, "imdb_id": "https://example.com/tt0133093"}"#,
+        ])
+    func noIMDbID(body: String) async throws {
+        let (catalog, _) = makeCatalog(body: Data(body.utf8))
+        #expect(try await catalog.imdbID(tmdbID: 603, mediaType: .movie) == nil)
+    }
+
+    @Test("An answer about a different title is rejected")
+    func imdbIDForAnotherTitle() async throws {
+        let (catalog, _) = makeCatalog(body: try Fixture.tmdb("tv-external-ids"))
+        await #expect(throws: TitleCatalogError.malformedResponse) {
+            try await catalog.imdbID(tmdbID: 603, mediaType: .movie)
+        }
+    }
+
+    @Test("An impossible title number is not sent")
+    func imdbIDInvalidNumber() async throws {
+        let (catalog, transport) = makeCatalog(body: try Fixture.tmdb("movie-external-ids"))
+        await #expect(throws: TitleCatalogError.notFound) {
+            try await catalog.imdbID(tmdbID: 0, mediaType: .movie)
+        }
+        #expect(await transport.requests.isEmpty)
+    }
 }

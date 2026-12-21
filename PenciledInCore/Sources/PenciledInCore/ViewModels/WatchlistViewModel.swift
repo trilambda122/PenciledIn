@@ -80,15 +80,18 @@ public final class WatchlistViewModel {
 
     private let store: any WatchlistStore
     private let catalog: any TitleCatalog
+    private let scoreBoard: ScoreBoard
     private let listID: String
 
     public init(
         store: any WatchlistStore,
         catalog: any TitleCatalog,
+        scoreBoard: ScoreBoard = ScoreBoard(),
         listID: String = WatchlistEntry.defaultListID
     ) {
         self.store = store
         self.catalog = catalog
+        self.scoreBoard = scoreBoard
         self.listID = listID
     }
 
@@ -166,10 +169,26 @@ public final class WatchlistViewModel {
         return nil
     }
 
-    /// The line under a focused poster's title.
+    /// The line under a focused poster's title: its scores, such as "IMDb 8.7
+    /// · RT 83%", once they are known, and until then what it is.
     public func caption(for entry: WatchlistEntry) -> String {
+        if let line = scoreBoard.scores(for: entry.titleID)?.browsingLine {
+            return line
+        }
         let kind = entry.mediaType == .movie ? "Movie" : "TV Show"
         return entry.isWatched ? "\(kind) · Watched" : kind
+    }
+
+    /// The scores as VoiceOver reads them after the poster's label, or `nil`
+    /// when none are known.
+    public func spokenScores(for entry: WatchlistEntry) -> String? {
+        scoreBoard.scores(for: entry.titleID)?.spokenBrowsingLine
+    }
+
+    /// Fetches the scores of the focused poster. The screen runs this in a
+    /// task tied to focus, so moving on before the pause ends cancels it.
+    public func loadScores(for entry: WatchlistEntry) async {
+        await scoreBoard.load(tmdbID: entry.tmdbID, mediaType: entry.mediaType)
     }
 
     /// What VoiceOver reads for a poster: the title, the media type, and

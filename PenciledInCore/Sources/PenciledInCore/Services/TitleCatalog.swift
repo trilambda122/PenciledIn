@@ -37,6 +37,10 @@ public protocol TitleCatalog: Sendable {
     /// Where one title can be watched in the United States. A smaller request
     /// than `detail`, for labelling the posters on the Watchlist.
     func availability(tmdbID: Int, mediaType: MediaType) async throws -> WatchAvailability
+
+    /// The IMDb identifier of one title, such as `tt0133093`, which the score
+    /// service looks titles up by. `nil` when TMDB has none for the title.
+    func imdbID(tmdbID: Int, mediaType: MediaType) async throws -> String?
 }
 
 /// The catalog used when the app has no TMDB key. Every call reports the key
@@ -66,6 +70,10 @@ public struct UnconfiguredTitleCatalog: TitleCatalog {
     }
 
     public func availability(tmdbID: Int, mediaType: MediaType) async throws -> WatchAvailability {
+        throw TitleCatalogError.unauthorized
+    }
+
+    public func imdbID(tmdbID: Int, mediaType: MediaType) async throws -> String? {
         throw TitleCatalogError.unauthorized
     }
 }

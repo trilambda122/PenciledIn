@@ -8,6 +8,9 @@ public protocol TitleBrowsing: AnyObject {
     /// The list titles are added to.
     var listID: String { get }
 
+    /// The scores known so far, shared with the other screens.
+    var scoreBoard: ScoreBoard { get }
+
     /// A plain message to show when a title could not be added. It never
     /// contains text from an underlying error.
     var errorMessage: String? { get }
@@ -32,8 +35,12 @@ extension TitleBrowsing {
         isOnList ? "On your list" : nil
     }
 
-    /// The line under a focused card, such as "Movie · 1999".
+    /// The line under a focused card: its scores, such as "IMDb 8.7 · RT 83%",
+    /// once they are known, and until then what it is, such as "Movie · 1999".
     public func caption(for title: TitleSummary) -> String {
+        if let line = scoreBoard.scores(for: title.id)?.browsingLine {
+            return line
+        }
         let kind = title.mediaType == .movie ? "Movie" : "TV Show"
         guard let year = title.releaseYear else { return kind }
         return "\(kind) · \(year)"
@@ -53,6 +60,18 @@ extension TitleBrowsing {
         }
         parts.append(isOnList ? "on your list" : "not on your list")
         return parts.joined(separator: ", ")
+    }
+
+    /// The scores as VoiceOver reads them after the card's label, or `nil`
+    /// when none are known.
+    public func spokenScores(for title: TitleSummary) -> String? {
+        scoreBoard.scores(for: title.id)?.spokenBrowsingLine
+    }
+
+    /// Fetches the scores of the focused card. The screen runs this in a task
+    /// tied to focus, so moving on before the pause ends cancels it.
+    public func loadScores(for title: TitleSummary) async {
+        await scoreBoard.load(tmdbID: title.tmdbID, mediaType: title.mediaType)
     }
 
     /// What VoiceOver says selecting a card will do.

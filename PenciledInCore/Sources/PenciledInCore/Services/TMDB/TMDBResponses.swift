@@ -345,3 +345,21 @@ struct TMDBWatchProvidersResponse: Decodable {
         return results.unitedStates?.availability ?? WatchAvailability.none
     }
 }
+
+/// The response of `/movie/{id}/external_ids` and `/tv/{id}/external_ids`.
+struct TMDBExternalIDsResponse: Decodable {
+    let id: Int
+    let imdbID: String?
+
+    enum CodingKeys: String, CodingKey {
+        case id
+        case imdbID = "imdb_id"
+    }
+
+    init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(Int.self, forKey: .id)
+        // TMDB sends null for a title with no IMDb page.
+        imdbID = try? container.decodeIfPresent(String.self, forKey: .imdbID)
+    }
+}
