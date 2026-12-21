@@ -13,6 +13,14 @@ enum Fixture {
         return try Data(contentsOf: url)
     }
 
+    static func streaming(_ name: String) throws -> Data {
+        let url = try #require(
+            Bundle.module.url(
+                forResource: name, withExtension: "json", subdirectory: "Fixtures/streaming"),
+            "Missing fixture streaming/\(name).json")
+        return try Data(contentsOf: url)
+    }
+
     static func tmdb(_ name: String) throws -> Data {
         let url = try #require(
             Bundle.module.url(

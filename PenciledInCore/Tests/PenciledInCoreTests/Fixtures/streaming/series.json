@@ -1,0 +1,78 @@
+{
+  "itemType": "show",
+  "showType": "series",
+  "id": "4",
+  "imdbId": "tt0903747",
+  "tmdbId": "tv/1396",
+  "title": "Breaking Bad",
+  "streamingOptions": {
+    "us": [
+      {
+        "service": {
+          "id": "prime",
+          "name": "Prime Video",
+          "homePage": "https://www.amazon.com/gp/video/storefront/"
+        },
+        "type": "buy",
+        "link": "https://www.amazon.com/gp/video/detail/0K1LLWD1LLPP2PT5E6TIOB2UXB",
+        "quality": "hd",
+        "expiresSoon": false
+      },
+      {
+        "service": {
+          "id": "prime",
+          "name": "Prime Video",
+          "homePage": "https://www.amazon.com/gp/video/storefront/"
+        },
+        "type": "buy",
+        "link": "https://www.amazon.com/gp/video/detail/0K1LLWD1LLPP2PT5E6TIOB2UXB",
+        "quality": "sd",
+        "expiresSoon": false
+      },
+      {
+        "service": {
+          "id": "prime",
+          "name": "Prime Video",
+          "homePage": "https://www.amazon.com/gp/video/storefront/"
+        },
+        "type": "buy",
+        "link": "https://www.amazon.com/gp/video/detail/0K1LLWD1LLPP2PT5E6TIOB2UXB",
+        "quality": "uhd",
+        "expiresSoon": false
+      },
+      {
+        "service": {
+          "id": "netflix",
+          "name": "Netflix",
+          "homePage": "https://www.netflix.com/"
+        },
+        "type": "subscription",
+        "link": "https://www.netflix.com/title/70143836",
+        "videoLink": "https://www.netflix.com/watch/70143836",
+        "expiresSoon": false
+      },
+      {
+        "service": {
+          "id": "apple",
+          "name": "Apple TV",
+          "homePage": "https://tv.apple.com/"
+        },
+        "type": "buy",
+        "link": "https://tv.apple.com/us/show/breaking-bad/umc.cmc.1v90fu25sgywa1e14jwnrt9uc",
+        "quality": "hd",
+        "expiresSoon": false
+      },
+      {
+        "service": {
+          "id": "apple",
+          "name": "Apple TV",
+          "homePage": "https://tv.apple.com/"
+        },
+        "type": "buy",
+        "link": "https://tv.apple.com/us/show/breaking-bad/umc.cmc.1v90fu25sgywa1e14jwnrt9uc",
+        "quality": "sd",
+        "expiresSoon": false
+      }
+    ]
+  }
+}

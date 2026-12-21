@@ -73,15 +73,48 @@ Status: implemented as `OMDbScoreProvider` behind `CachedScoreSource`, and confi
 - Not used here: a key issued through RapidAPI would use base URL `https://streaming-availability.p.rapidapi.com` (no `/v4`) and the header `X-RapidAPI-Key`.
 - Lookup: `GET /shows/{id}`. The ID is an IMDb ID such as `tt0068646`, or a TMDB ID written as `movie/<id>` for a movie and `tv/<id>` for a series.
 - Parameters: `country=us` to return only US availability, and `series_granularity=show` to leave out season and episode data. Both keep the response small.
-- The response holds `streamingOptions`, keyed by country code, each an array of options with the service, a deep link, and a price for rent or buy. Confirm the exact field names from a live response and save one as a fixture.
-- The free plan has a request cap. Confirm the number on the provider's dashboard.
+- The response holds `tmdbId` (written `movie/603` or `tv/1396`) and `streamingOptions`, keyed by lowercase country code. Each option has `service.id`, a `type` (`subscription`, `free`, `addon`, `rent`, `buy`), and a `link`. Confirmed live on 2026-12-21.
+- The free plan allows 1,000 requests a month, reported in the `x-quota-granted`, `x-quota-used`, and `x-quota-reset` response headers.
+
+Status: implemented as `StreamingAvailabilityLinkProvider` behind `CachedStreamingLinkProvider`, and confirmed against the live service on 2026-12-21. Saved responses are in `PenciledInCore/Tests/PenciledInCoreTests/Fixtures/streaming`, trimmed to the fields that are read. No screen uses it yet; the Detail screen will.
+
+- An unknown title is HTTP 404, which is treated as "nowhere to watch", not as an error. A rejected key is HTTP 401.
+- A response whose `tmdbId` is not the title that was asked for is discarded.
+- **Every `link` is an ordinary `https` web address**, such as `https://www.netflix.com/title/70143836`. The service returns no app-specific links. A streaming app opens such a link only if it claims that web address on Apple TV. tvOS has no web browser, so when no app claims it the system reports the link cannot be opened and the fallback applies.
+- Options are kept for the session (24 hours, 200 titles, in memory only), so reopening a title costs no request.
+- Options on services the app does not know (Plex and Fandango at Home, for example) are dropped.
 
 Rules for links:
 
 - Never open a returned link directly. Pass it through `LinkAllowList`, which checks the scheme and host against the known streaming services.
+- The allow-list goes further than checking: it rebuilds the link from the service's own host and the checked path. The query and fragment are dropped. The scheme must be `https`, the host must match one of the service's hosts exactly, and the path may hold only letters, digits, and `. _ ~ -` in single-slash segments. For Netflix the path must begin `/title/` or `/watch/`; for `www.amazon.com`, `/gp/video/`.
+- `WatchLinkLauncher` asks the allow-list again immediately before handing any URL to the system.
 - Try the title link first. If the system reports the link cannot be opened, open the streaming app's home instead.
 - Netflix is reported to have stopped accepting title links on Apple TV in September 2025. Expect the fallback for Netflix, and confirm on a real device.
 - Request the link only when the viewer opens the Detail screen, not for every poster, to conserve the free quota.
+
+Known services, in `StandardLinkAllowList.services`:
+
+| Service | API id | Title link hosts | App home link |
+| --- | --- | --- | --- |
+| Netflix | `netflix` | `www.netflix.com` | `nflx://` |
+| Prime Video | `prime` | `www.amazon.com`, `www.primevideo.com` | `aiv://` |
+| Disney+ | `disney` | `www.disneyplus.com` | `disneyplus://` |
+| Max | `hbo` | `play.max.com`, `play.hbomax.com` | `hbomax://` |
+| Hulu | `hulu` | `www.hulu.com` | `hulu://` |
+| Apple TV | `apple` | `tv.apple.com` | `https://tv.apple.com/` |
+| Peacock | `peacock` | `www.peacocktv.com` | `peacock://` |
+| Paramount+ | `paramount` | `www.paramountplus.com` | `pplus://` |
+| Pluto TV | `plutotv` | `pluto.tv` | `plutotv://` |
+| Tubi | `tubi` | `tubitv.com` | `tubitv://` |
+
+**Not yet confirmed. Check each on a real Apple TV before relying on it:**
+
+- The app home links are the apps' commonly reported URL schemes. None is documented by its service and none has been tried on a device. A wrong one fails safely: the viewer is told the app could not be opened.
+- Whether each app opens its `https` title link on Apple TV. Only Netflix, Prime Video, Apple TV, and Pluto TV title links have been seen in live responses; the hosts for the other six services are from general knowledge.
+- The API ids and TMDB provider numbers for services not seen in a live response (`disney`, `hbo`, `hulu`, `peacock`, `paramount`, `tubi`).
+
+Record the results in the build table in `docs/SECURITY.md`.
 
 ## Alternative for streaming links
 
