@@ -1,0 +1,202 @@
+import Foundation
+import Testing
+
+@testable import PenciledInCore
+
+/// The catalog reading real, saved TMDB responses.
+@Suite("TMDB responses")
+struct TMDBDecodingTests {
+    @Test("Search returns movies and TV shows and leaves out people")
+    func search() async throws {
+        let (catalog, _) = makeCatalog(body: try Fixture.tmdb("search-multi"))
+
+        let results = try await catalog.search("matrix")
+
+        // The saved page has 20 results, one of them a person.
+        #expect(results.count == 19)
+        let first = try #require(results.first)
+        #expect(first.tmdbID == 603)
+        #expect(first.mediaType == .movie)
+        #expect(first.title == "The Matrix")
+        #expect(first.posterPath == "/dXNAPwY7VrqMAo51EKhhCJfaGb5.jpg")
+        #expect(first.backdropPath == "/bFrAd2tAgmuS81EOSrNobqZ0eks.jpg")
+        #expect(first.releaseYear == 1999)
+        #expect(first.overview?.hasPrefix("The Matrix tells the story of a computer") == true)
+        #expect(first.id == "movie/603")
+
+        let show = try #require(results.first { $0.mediaType == .tv })
+        #expect(show.tmdbID == 711)
+        #expect(show.title == "Threat Matrix")
+        #expect(show.releaseYear == 2003)
+        #expect(show.id == "tv/711")
+    }
+
+    @Test("A search with no matches returns an empty list")
+    func searchWithNoResults() async throws {
+        let (catalog, _) = makeCatalog(body: try Fixture.tmdb("search-no-results"))
+
+        #expect(try await catalog.search("zzzz").isEmpty)
+    }
+
+    @Test("Trending returns movies and TV shows in the service's order")
+    func trending() async throws {
+        let (catalog, _) = makeCatalog(body: try Fixture.tmdb("trending-all-week"))
+
+        let results = try await catalog.trendingThisWeek()
+
+        #expect(results.count == 20)
+        #expect(results.first?.tmdbID == 1_003_596)
+        #expect(results.first?.title == "Avengers: Doomsday")
+        #expect(results.first?.mediaType == .movie)
+        let show = try #require(results.first { $0.mediaType == .tv })
+        #expect(show.tmdbID == 296_244)
+        #expect(show.title == "Frisco King")
+        #expect(Set(results.map(\.id)).count == results.count)
+    }
+
+    @Test("Now playing returns movies, which the service does not label with a type")
+    func nowPlaying() async throws {
+        let (catalog, _) = makeCatalog(body: try Fixture.tmdb("movie-now-playing"))
+
+        let results = try await catalog.nowPlaying()
+
+        #expect(results.count == 20)
+        #expect(results.allSatisfy { $0.mediaType == .movie })
+        #expect(results.first?.title == "Avengers: Doomsday")
+        #expect(results.first?.posterPath == "/jzPwsojjFStf5lR5Nm07w2hH56G.jpg")
+        #expect(results.first?.releaseYear == 2026)
+    }
+
+    @Test("Upcoming returns movies")
+    func upcoming() async throws {
+        let (catalog, _) = makeCatalog(body: try Fixture.tmdb("movie-upcoming"))
+
+        let results = try await catalog.upcoming()
+
+        #expect(results.count == 20)
+        #expect(results.allSatisfy { $0.mediaType == .movie })
+        #expect(results.first?.tmdbID == 1_260_649)
+        #expect(results.first?.title == "Jumanji: Open World")
+    }
+
+    @Test("Movie detail carries everything the Detail screen shows")
+    func movieDetail() async throws {
+        let (catalog, _) = makeCatalog(body: try Fixture.tmdb("movie-detail"))
+
+        let detail = try await catalog.detail(tmdbID: 603, mediaType: .movie)
+
+        #expect(detail.summary.tmdbID == 603)
+        #expect(detail.summary.mediaType == .movie)
+        #expect(detail.summary.title == "The Matrix")
+        #expect(detail.summary.releaseYear == 1999)
+        #expect(detail.summary.posterPath == "/dXNAPwY7VrqMAo51EKhhCJfaGb5.jpg")
+        #expect(detail.summary.backdropPath == "/bFrAd2tAgmuS81EOSrNobqZ0eks.jpg")
+        #expect(detail.summary.overview?.hasPrefix("The Matrix tells the story") == true)
+        #expect(detail.genres == ["Action", "Science Fiction"])
+        #expect(detail.runtimeMinutes == 136)
+        #expect(detail.numberOfSeasons == nil)
+        #expect(detail.imdbID == "tt0133093")
+
+        // The best-rated logo is an SVG, which cannot be drawn. The first PNG wins.
+        #expect(detail.logoPath == "/iWxxHjuJ1vCLQcg3iiOMucvbrF1.png")
+
+        // The cast is cut to the limit, in billing order.
+        #expect(detail.cast.count == 20)
+        #expect(
+            detail.cast.prefix(3).map(\.name) == [
+                "Keanu Reeves", "Laurence Fishburne", "Carrie-Anne Moss",
+            ])
+        #expect(detail.cast.first?.id == 6384)
+        #expect(detail.cast.first?.character == "Neo")
+        #expect(detail.cast.first?.profilePath == "/8RZLOyYGsoRe9p44q3xin9QkMHv.jpg")
+
+        // The first official YouTube trailer, not a featurette or clip.
+        #expect(detail.trailer?.youTubeKey == "FVI84Dfx2-I")
+        #expect(detail.trailer?.name == "Official 25th Anniversary Trailer #3")
+
+        // United States availability, grouped, in the service's display order.
+        #expect(detail.availability.subscription.map(\.name) == ["YouTube TV"])
+        #expect(detail.availability.subscription.first?.id == 2528)
+        #expect(detail.availability.free.map(\.name) == ["Pluto TV"])
+        #expect(
+            detail.availability.rent.map(\.id) == [10, 2, 3, 192, 7, 486, 538])
+        #expect(
+            detail.availability.buy.map(\.name) == [
+                "Amazon Video", "Apple TV Store", "Google Play Movies", "YouTube",
+                "Fandango At Home",
+            ])
+        #expect(detail.availability.free.first?.logoPath == "/fN4czqaMQNLeF6sSSIjGbAWzvwK.png")
+        #expect(!detail.availability.isEmpty)
+    }
+
+    @Test("TV detail reads the show's name, seasons, and IMDb identifier")
+    func tvDetail() async throws {
+        let (catalog, _) = makeCatalog(body: try Fixture.tmdb("tv-detail"))
+
+        let detail = try await catalog.detail(tmdbID: 1396, mediaType: .tv)
+
+        #expect(detail.summary.tmdbID == 1396)
+        #expect(detail.summary.mediaType == .tv)
+        #expect(detail.summary.title == "Breaking Bad")
+        #expect(detail.summary.releaseYear == 2008)
+        #expect(detail.summary.posterPath == "/anFx9aTOOYqgS3v7x3R84Kz67ly.jpg")
+        #expect(detail.genres == ["Drama", "Crime"])
+        #expect(detail.numberOfSeasons == 5)
+        // The service lists no episode running time for this show.
+        #expect(detail.runtimeMinutes == nil)
+        // A TV show's IMDb identifier is only in the external identifiers.
+        #expect(detail.imdbID == "tt0903747")
+        #expect(detail.logoPath == "/chw44B2VnLha8iiTdyZcIW0ZELC.png")
+        #expect(detail.cast.count == 8)
+        #expect(detail.cast.prefix(2).map(\.name) == ["Bryan Cranston", "Aaron Paul"])
+        // The only trailer is unofficial; it is still used.
+        #expect(detail.trailer?.youTubeKey == "VFkjBy2b50Q")
+        #expect(detail.availability.subscription.map(\.id) == [8, 1796])
+        #expect(detail.availability.subscription.first?.name == "Netflix")
+        #expect(detail.availability.buy.map(\.id) == [10, 2, 3, 7])
+        #expect(detail.availability.free.isEmpty)
+        #expect(detail.availability.rent.isEmpty)
+    }
+
+    @Test("A title that does not exist is reported as not found")
+    func notFound() async throws {
+        let (catalog, _) = makeCatalog(status: 404, body: try Fixture.tmdb("not-found"))
+
+        await #expect(throws: TitleCatalogError.notFound) {
+            try await catalog.detail(tmdbID: 999_999_999, mediaType: .movie)
+        }
+    }
+
+    @Test("A detail with only an identifier and a title is still usable")
+    func minimalDetail() async throws {
+        let (catalog, _) = makeCatalog(body: try json(["id": 603, "title": "The Matrix"]))
+
+        let detail = try await catalog.detail(tmdbID: 603, mediaType: .movie)
+
+        #expect(detail.summary.title == "The Matrix")
+        #expect(detail.summary.overview == nil)
+        #expect(detail.summary.posterPath == nil)
+        #expect(detail.summary.releaseYear == nil)
+        #expect(detail.genres.isEmpty)
+        #expect(detail.runtimeMinutes == nil)
+        #expect(detail.imdbID == nil)
+        #expect(detail.logoPath == nil)
+        #expect(detail.cast.isEmpty)
+        #expect(detail.trailer == nil)
+        #expect(detail.availability.isEmpty)
+        #expect(detail.availability == .none)
+    }
+
+    @Test("A title with no United States availability has none")
+    func noUnitedStatesAvailability() async throws {
+        let body = try json([
+            "id": 603, "title": "The Matrix",
+            "watch/providers": [
+                "results": ["GB": ["flatrate": [["provider_id": 8, "provider_name": "Netflix"]]]]
+            ],
+        ])
+        let (catalog, _) = makeCatalog(body: body)
+
+        #expect(try await catalog.detail(tmdbID: 603, mediaType: .movie).availability.isEmpty)
+    }
+}

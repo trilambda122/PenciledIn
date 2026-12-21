@@ -21,6 +21,14 @@ Expected uses:
 | TV detail | `/tv/{id}` with the same `append_to_response` |
 | Image sizes and base URL | `/configuration` |
 
+Status: implemented as `TMDBTitleCatalog` and confirmed against the live service on 2026-12-21. Saved responses are in `PenciledInCore/Tests/PenciledInCoreTests/Fixtures/tmdb`.
+
+- `/configuration` is not called. The image host (`image.tmdb.org`) and sizes are fixed in `TMDBImage`, so the host can never come from a response.
+- Detail requests add `include_image_language=en,null`; without it the appended `images` list has no logos.
+- `/movie/now_playing` and `/movie/upcoming` are requested with `region=US`. Their items carry no `media_type`.
+- The `link` inside `watch/providers` is a web page, not a streaming link. It is never read.
+- Some logos are SVG files, which the interface cannot draw. The first PNG is used.
+
 Notes:
 
 - `/search/multi` also returns people. Filter to `media_type` of `movie` or `tv`.

@@ -21,7 +21,12 @@ let package = Package(
     ],
     targets: [
         .target(name: "PenciledInCore"),
-        .testTarget(name: "PenciledInCoreTests", dependencies: ["PenciledInCore"]),
+        .testTarget(
+            name: "PenciledInCoreTests",
+            dependencies: ["PenciledInCore"],
+            // Saved sample responses from the web services. No test calls one.
+            resources: [.copy("Fixtures")]
+        ),
     ],
     swiftLanguageModes: [.v6]
 )

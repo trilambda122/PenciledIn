@@ -1,0 +1,415 @@
+{
+  "dates": {
+    "maximum": "2027-01-13",
+    "minimum": "2026-12-23"
+  },
+  "page": 1,
+  "results": [
+    {
+      "adult": false,
+      "backdrop_path": "/v6WWebk9e4wu9Ft8y623eDVgiYw.jpg",
+      "genre_ids": [
+        12,
+        35,
+        14
+      ],
+      "id": 1260649,
+      "title": "Jumanji: Open World",
+      "original_language": "en",
+      "original_title": "Jumanji: Open World",
+      "overview": "Our heroes have escaped the ever-changing jungles of Jumanji before, but this time, the game comes home—as Jumanji breaks free of its console, unleashing its chaos into our world.",
+      "popularity": 46.9361,
+      "poster_path": "/qGFuvcXqQdXS5ZNblDlVTOmK6mq.jpg",
+      "release_date": "2026-12-25",
+      "softcore": false,
+      "video": false,
+      "vote_average": 8.667,
+      "vote_count": 6
+    },
+    {
+      "adult": false,
+      "backdrop_path": "/ieAytQ8YcWEZGQpbBy7vHVddwd.jpg",
+      "genre_ids": [
+        12,
+        16,
+        35,
+        10751,
+        878
+      ],
+      "id": 1300926,
+      "title": "The Angry Birds Movie 3",
+      "original_language": "en",
+      "original_title": "The Angry Birds Movie 3",
+      "overview": "Red faces his greatest challenge yet—surviving fatherhood… while saving the world.",
+      "popularity": 27.9531,
+      "poster_path": "/xyml31x5gu23tOMIFJ43XO4aTD6.jpg",
+      "release_date": "2026-12-23",
+      "softcore": false,
+      "video": false,
+      "vote_average": 6.0,
+      "vote_count": 3
+    },
+    {
+      "adult": false,
+      "backdrop_path": "/jmW9NkzbpI9vhyxJU2x644Nj7VU.jpg",
+      "genre_ids": [
+        27
+      ],
+      "id": 1421903,
+      "title": "Werwulf",
+      "original_language": "en",
+      "original_title": "Werwulf",
+      "overview": "In medieval England, a mute peasant leads a quiet life raising a family on their farm, but he's cursed to transform into a murderous werewolf with each full moon. When a hunting party, charged by the king to cull the land of wolves, arrives and forces the man to join them, he struggles to conceal his transformations, all the while fighting to save his soul and his family's fate from the evil that lurks within.",
+      "popularity": 24.1524,
+      "poster_path": "/5hHGs8alszO7jNBnYed0jpqNZaL.jpg",
+      "release_date": "2026-12-25",
+      "softcore": false,
+      "video": false,
+      "vote_average": 7.8,
+      "vote_count": 4
+    },
+    {
+      "adult": false,
+      "backdrop_path": "/tInyP783MTHruydmJMSo7mfag1U.jpg",
+      "genre_ids": [
+        28,
+        53
+      ],
+      "id": 1145110,
+      "title": "King",
+      "original_language": "hi",
+      "original_title": "किंग",
+      "overview": "Mentor and disciple embark on a perilous journey, pushing their survival skills to the limit against overwhelming odds and unforgiving environments.",
+      "popularity": 18.8803,
+      "poster_path": "/mCeqj456ZX9ylpdgOfUAdffF8xM.jpg",
+      "release_date": "2026-12-24",
+      "softcore": false,
+      "video": false,
+      "vote_average": 0.0,
+      "vote_count": 0
+    },
+    {
+      "adult": false,
+      "backdrop_path": "/aHLsPqNXjWCj0gpva8PeBiojcN3.jpg",
+      "genre_ids": [
+        10402,
+        35,
+        18
+      ],
+      "id": 1391239,
+      "title": "The Debut",
+      "original_language": "en",
+      "original_title": "The Debut",
+      "overview": "When Mona Friedman is cast in a bit part at a small community theater, she transforms from a shy, unassuming housewife into a zealous method actor willing to do anything to protect the artistic integrity of her marginal role—even if it means waging war against the show’s domineering director.",
+      "popularity": 18.2871,
+      "poster_path": "/qk8qWJxM9hZSbSjSoEz0LAzcoPb.jpg",
+      "release_date": "2026-12-11",
+      "softcore": false,
+      "video": false,
+      "vote_average": 6.5,
+      "vote_count": 12
+    },
+    {
+      "adult": false,
+      "backdrop_path": "/hpXBJxLD2SEf8l2CspmSeiHrBKX.jpg",
+      "genre_ids": [
+        18,
+        14,
+        27
+      ],
+      "id": 1062722,
+      "title": "Frankenstein",
+      "original_language": "en",
+      "original_title": "Frankenstein",
+      "overview": "Dr. Victor Frankenstein, a brilliant but egotistical scientist, brings a creature to life in a monstrous experiment that ultimately leads to the undoing of both the creator and his tragic creation.",
+      "popularity": 17.5629,
+      "poster_path": "/g4JtvGlQO7DByTI6frUobqvSL3R.jpg",
+      "release_date": "2025-10-17",
+      "softcore": false,
+      "video": false,
+      "vote_average": 7.6,
+      "vote_count": 4219
+    },
+    {
+      "adult": false,
+      "backdrop_path": "/ovHvZm64SPWJyE3xbEFfDsFmaR8.jpg",
+      "genre_ids": [
+        18,
+        35
+      ],
+      "id": 1492198,
+      "title": "Artificial",
+      "original_language": "en",
+      "original_title": "Artificial",
+      "overview": "In November 2023, amidst the height of a global AI boom, OpenAI co-founder Ilya Sutskever teamed with the company board to make one of the defining decisions that has drastically reshaped the company as we know it, the firing of current CEO Sam Altman. This controversial decision would lead to immense backlash, ultimately resulting in Altman's return five days later.",
+      "popularity": 12.5834,
+      "poster_path": "/zxsXhi17ItiLakD3mDFgU1C6SFf.jpg",
+      "release_date": "2026-12-25",
+      "softcore": false,
+      "video": false,
+      "vote_average": 5.5,
+      "vote_count": 2
+    },
+    {
+      "adult": false,
+      "backdrop_path": "/xhQsgJwT9vSLsqNWQCqKEgx6A1G.jpg",
+      "genre_ids": [
+        18
+      ],
+      "id": 1372443,
+      "title": "Mr. Irrelevant",
+      "original_language": "en",
+      "original_title": "Mr. Irrelevant",
+      "overview": "The last player selected in the 1983 NFL draft by the New York Giants, underdog John Tuggle defies expectations on and off the field for head coach Bill Parcells, his newfound love, and his team, proving that remarkable hope and perseverance can transcend even the greatest challenges.",
+      "popularity": 12.093,
+      "poster_path": "/v9xESDLVKXw9CqzbzA7MNWs1ROT.jpg",
+      "release_date": "2026-12-25",
+      "softcore": false,
+      "video": false,
+      "vote_average": 0.0,
+      "vote_count": 0
+    },
+    {
+      "adult": false,
+      "backdrop_path": "/m8s442rSiRc6tXxmxeqs7UWTP2D.jpg",
+      "genre_ids": [
+        18,
+        10749,
+        10752
+      ],
+      "id": 1437981,
+      "title": "Coward",
+      "original_language": "fr",
+      "original_title": "Les Braves",
+      "overview": "Surrounded by brutality but bound by a tender intimacy, two World War I soldiers find a fragile sanctuary of love and art amid the shadows of the Belgian trenches.",
+      "popularity": 11.5583,
+      "poster_path": "/jhBDAdVy7qPglzcBsPDMJXQ9Cls.jpg",
+      "release_date": "2026-12-25",
+      "softcore": false,
+      "video": false,
+      "vote_average": 7.5,
+      "vote_count": 42
+    },
+    {
+      "adult": false,
+      "backdrop_path": "/q1MAIU5EZPgd5qwVef0NmgNiI3y.jpg",
+      "genre_ids": [
+        28,
+        35,
+        27
+      ],
+      "id": 1214368,
+      "title": "Golmaal 5",
+      "original_language": "hi",
+      "original_title": "गोलमाल ५",
+      "overview": "After 20 years of laughter, chaos and unforgettable memories, the iconic Golmaal gang returns with a brand-new adventure.",
+      "popularity": 9.8397,
+      "poster_path": "/1fNetrLm7U0gGqa7ywQhCAk6erv.jpg",
+      "release_date": "2027-01-08",
+      "softcore": false,
+      "video": false,
+      "vote_average": 0.0,
+      "vote_count": 0
+    },
+    {
+      "adult": false,
+      "backdrop_path": "/afIh0heLLZ9Yne6zaxP8haQ9CRl.jpg",
+      "genre_ids": [
+        18
+      ],
+      "id": 1154730,
+      "title": "La Gradiva",
+      "original_language": "fr",
+      "original_title": "La Gradiva",
+      "overview": "Amid the ancient ruins of Pompeii, a group of French teenagers on a class trip to Naples grapple with anxiety and exhilaration ahead of their high school graduation.",
+      "popularity": 9.1184,
+      "poster_path": "/y6AkOgTEPM9nTJUOeyvHqlf6Bgp.jpg",
+      "release_date": "2026-12-18",
+      "softcore": false,
+      "video": false,
+      "vote_average": 7.2,
+      "vote_count": 78
+    },
+    {
+      "adult": false,
+      "backdrop_path": "/m04AhCtEgzRHH3lhzuBqsZHxBqk.jpg",
+      "genre_ids": [
+        18,
+        35
+      ],
+      "id": 1370191,
+      "title": "Tender Loving Care",
+      "original_language": "en",
+      "original_title": "Tender Loving Care",
+      "overview": "A government child protection worker moves back in with her upbeat best friend, a social services officer struggling with daily hostility, while her aging parents worry about her happiness amid their own family crisis.",
+      "popularity": 8.4507,
+      "poster_path": "/4QEeGzS06NwbzvqUWVdyKjsQCrK.jpg",
+      "release_date": "2026-12-11",
+      "softcore": false,
+      "video": false,
+      "vote_average": 6.5,
+      "vote_count": 4
+    },
+    {
+      "adult": false,
+      "backdrop_path": "/ceOdqFmZy5kKImbGThuDHuifGpm.jpg",
+      "genre_ids": [
+        18
+      ],
+      "id": 1591675,
+      "title": "Look Back",
+      "original_language": "ja",
+      "original_title": "ルックバック",
+      "overview": "Popular, outgoing Fujino is celebrated by her classmates for her funny comics in the class newspaper. One day, her teacher asks her to share the space with Kyomoto, a truant recluse whose beautiful artwork sparks a competitive fervor in Fujino. What starts as jealousy transforms when Fujino realizes their shared passion for drawing.",
+      "popularity": 5.3514,
+      "poster_path": "/feIEhh07azcRtn2MocbFX3kWcjw.jpg",
+      "release_date": "2026-12-30",
+      "softcore": false,
+      "video": false,
+      "vote_average": 8.484,
+      "vote_count": 91
+    },
+    {
+      "adult": false,
+      "backdrop_path": "/9hrTg5I0cH4kCtlEfdtsb9krxtS.jpg",
+      "genre_ids": [
+        18,
+        53
+      ],
+      "id": 1287365,
+      "title": "The Liberation",
+      "original_language": "en",
+      "original_title": "The Liberation",
+      "overview": "Rita is entranced by the mesmeric Leader and renounces her family to embrace the world of the enigmatic Harmonia commune. Her daughters Ella and Jo put everything on the line to infiltrate the cult and bring their mother home. Yet, once immersed in the commune, they find themselves inexorably drawn into the Leader’s labyrinthine web of psycho-spiritual manipulation.",
+      "popularity": 4.6142,
+      "poster_path": "/dZC9oWiakzwuh2Sce3Fdh9jz0mf.jpg",
+      "release_date": "2026-11-06",
+      "softcore": false,
+      "video": false,
+      "vote_average": 6.0,
+      "vote_count": 1
+    },
+    {
+      "adult": false,
+      "backdrop_path": "/389wYUs5IbMRubAPbrJpj21Ftgb.jpg",
+      "genre_ids": [
+        16,
+        12,
+        14
+      ],
+      "id": 1151265,
+      "title": "Cloud Girl",
+      "original_language": "fr",
+      "original_title": "La Fille dans les nuages",
+      "overview": "The adventures of a young girl named Providence, who is entrusted with a magic quill that makes everything she writes come true. Faced with this incredible power, she has to choose between living her dreams and saving the world.",
+      "popularity": 4.5,
+      "poster_path": "/5cyVbwgVNFzCEfqxQ0ZikyUTCUR.jpg",
+      "release_date": "2027-01-08",
+      "softcore": false,
+      "video": false,
+      "vote_average": 8.0,
+      "vote_count": 1
+    },
+    {
+      "adult": false,
+      "backdrop_path": "/zD8AaOuVE0YCXixuTztxsWnIGfM.jpg",
+      "genre_ids": [
+        27,
+        9648
+      ],
+      "id": 1380163,
+      "title": "Pendulum",
+      "original_language": "en",
+      "original_title": "Pendulum",
+      "overview": "As Abigail falls under the spell of a new-age retreat leader, Patrick's paranoia and fear intensifies. Is he losing his wife to a cult, or losing his mind? He must determine what's real before it’s too late.",
+      "popularity": 3.1863,
+      "poster_path": "/zspiaAnb9UPvmo3q1tPbqNSR0NI.jpg",
+      "release_date": "2027-01-01",
+      "softcore": false,
+      "video": false,
+      "vote_average": 0.0,
+      "vote_count": 0
+    },
+    {
+      "adult": false,
+      "backdrop_path": "/hWOmfmj8V6h0vA6CEMWiZxgYrBS.jpg",
+      "genre_ids": [
+        28,
+        18
+      ],
+      "id": 1494621,
+      "title": "Dada",
+      "original_language": "te",
+      "original_title": "దాదా",
+      "overview": "A stylish and uncompromising underworld don aggressively conquers the lawless Mumbai streets, weaponizing his fierce trademark justice to systematically dismantle a lethal corporate criminal syndicate.",
+      "popularity": 2.8901,
+      "poster_path": "/uE3exzMcZxMW4ExaeQH4sdUCLnO.jpg",
+      "release_date": "2026-12-24",
+      "softcore": false,
+      "video": false,
+      "vote_average": 0.0,
+      "vote_count": 0
+    },
+    {
+      "adult": false,
+      "backdrop_path": "/94w7oop5Dp6Q1NSqRad7lS1O283.jpg",
+      "genre_ids": [
+        18
+      ],
+      "id": 1029639,
+      "title": "Billy Knight",
+      "original_language": "en",
+      "original_title": "Billy Knight",
+      "overview": "After losing his father, Alex discovers a box of unfinished scripts and a handkerchief with the name “Billy Knight” embroidered on it. Consumed with the desire to discover his identity, Alex embarks on a Hollywood adventure to track down this mysterious and reclusive Billy Knight.",
+      "popularity": 2.4068,
+      "poster_path": "/aiva43A64GM59u2rUYc9HK02NP7.jpg",
+      "release_date": "2027-01-08",
+      "softcore": false,
+      "video": false,
+      "vote_average": 0.0,
+      "vote_count": 0
+    },
+    {
+      "adult": false,
+      "backdrop_path": "/vMZSG9ppXdHHSW7zXoThi4EvU6o.jpg",
+      "genre_ids": [
+        99
+      ],
+      "id": 1666864,
+      "title": "Rehearsals for a Revolution",
+      "original_language": "fa",
+      "original_title": "تمرین‌هایی برای یک انقلاب",
+      "overview": "Through five portraits of relatives and mentors, five expressions of resistance, Pegah Ahangarani sketches her life story. Drawing from personal archives, home videos, street protests footage, newspapers, and recorded voices, she retraces more than 40 years of Iran’s history. From the early days of 1979, until the war that began in 2026, she pieces together intimate and collective memories, forming the portrait of a country shaped by political repression and in constant hope for a revolution.",
+      "popularity": 2.2481,
+      "poster_path": "/mzocxy2wpTGoStwUlqcfHaNSxm2.jpg",
+      "release_date": "2027-01-08",
+      "softcore": false,
+      "video": false,
+      "vote_average": 7.75,
+      "vote_count": 2
+    },
+    {
+      "adult": false,
+      "backdrop_path": null,
+      "genre_ids": [
+        28,
+        35,
+        10751
+      ],
+      "id": 1632665,
+      "title": "January 12 Vidudala",
+      "original_language": "te",
+      "original_title": "జనవరి 12 విడుదల",
+      "overview": "Two army officers and best friends, Venkat Reddy and Bal Reddy, are very efficient in handling crises situations regarding national defense. When Bal Reddy returns to his native village, he encounters an unexpected rift in within a family divided by tradition, identity, and pride. Venkat Reddy steps in to heal the growing rift, but faces unimaginable difficulties in the process.",
+      "popularity": 2.1702,
+      "poster_path": "/m6QQ7RcgG0Hw8jyvBDFfVmIx5Qd.jpg",
+      "release_date": "2027-01-12",
+      "softcore": false,
+      "video": false,
+      "vote_average": 0.0,
+      "vote_count": 0
+    }
+  ],
+  "total_pages": 3,
+  "total_results": 55
+}

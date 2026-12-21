@@ -1,0 +1,490 @@
+{
+  "page": 1,
+  "results": [
+    {
+      "adult": false,
+      "backdrop_path": "/bFrAd2tAgmuS81EOSrNobqZ0eks.jpg",
+      "genre_ids": [
+        28,
+        878
+      ],
+      "id": 603,
+      "title": "The Matrix",
+      "original_language": "en",
+      "original_title": "The Matrix",
+      "overview": "The Matrix tells the story of a computer hacker who joins a group of underground insurgents fighting the vast and powerful computers who now rule the earth.",
+      "popularity": 49.3155,
+      "poster_path": "/dXNAPwY7VrqMAo51EKhhCJfaGb5.jpg",
+      "release_date": "1999-03-31",
+      "softcore": false,
+      "video": false,
+      "vote_average": 8.268,
+      "vote_count": 29582,
+      "media_type": "movie"
+    },
+    {
+      "adult": false,
+      "backdrop_path": "/ihOJcrorpDQtHTzIOrobbOhpJsj.jpg",
+      "genre_ids": [
+        28,
+        53,
+        878
+      ],
+      "id": 604,
+      "title": "The Matrix Reloaded",
+      "original_language": "en",
+      "original_title": "The Matrix Reloaded",
+      "overview": "The Resistance builds in numbers as humans are freed from the Matrix and brought to the city of Zion. Neo discovers his superpowers, including the ability to see the code inside the Matrix. With machine sentinels digging to Zion in 72 hours, Neo, Morpheus and Trinity must find the Keymaker to ultimately reach the Source.",
+      "popularity": 17.048,
+      "poster_path": "/8xEVAe84zlL9rkfYT6dZXero4KK.jpg",
+      "release_date": "2003-05-15",
+      "softcore": false,
+      "video": false,
+      "vote_average": 7.09,
+      "vote_count": 12694,
+      "media_type": "movie"
+    },
+    {
+      "adult": false,
+      "backdrop_path": "/Ams57f2bNSwWsoQWCfD5u3xQjgS.jpg",
+      "genre_ids": [
+        18,
+        10759
+      ],
+      "id": 711,
+      "name": "Threat Matrix",
+      "original_language": "en",
+      "original_name": "Threat Matrix",
+      "overview": "Against the rising threat, the Homeland Security Agency has created a highly specialized, elite task force trained and equipped to counter anyone or anything that threatens our nation. The head of this super-secret team is Special Agent John Kilmer. He reports only to the President and has authority to call upon the technical skills, firepower and the specialist agents of the FBI, CIA and NSA.",
+      "popularity": 6.9243,
+      "poster_path": "/xOeA42Rc9EiIe0dGnwywLqYKetG.jpg",
+      "first_air_date": "2003-09-18",
+      "softcore": false,
+      "vote_average": 6.2,
+      "vote_count": 6,
+      "media_type": "tv",
+      "origin_country": [
+        "US"
+      ]
+    },
+    {
+      "adult": false,
+      "backdrop_path": "/eNI7PtK6DEYgZmHWP9gQNuff8pv.jpg",
+      "genre_ids": [
+        878,
+        28,
+        12
+      ],
+      "id": 624860,
+      "title": "The Matrix Resurrections",
+      "original_language": "en",
+      "original_title": "The Matrix Resurrections",
+      "overview": "Plagued by strange memories, Neo's life takes an unexpected turn when he finds himself back inside the Matrix.",
+      "popularity": 11.5073,
+      "poster_path": "/8c4a8kE7PizaGQQnditMmI1xbRp.jpg",
+      "release_date": "2021-12-16",
+      "softcore": false,
+      "video": false,
+      "vote_average": 6.294,
+      "vote_count": 6970,
+      "media_type": "movie"
+    },
+    {
+      "adult": false,
+      "backdrop_path": "/533xAMhhVyjTy8hwMUFEt5TuDfR.jpg",
+      "genre_ids": [
+        28,
+        53,
+        878
+      ],
+      "id": 605,
+      "title": "The Matrix Revolutions",
+      "original_language": "en",
+      "original_title": "The Matrix Revolutions",
+      "overview": "The human city of Zion defends itself against the massive invasion of the machines as Neo fights to end the war at another front while also opposing the rogue Agent Smith.",
+      "popularity": 12.0888,
+      "poster_path": "/qEWiBXJGXK28jGBAm8oFKKTB0WD.jpg",
+      "release_date": "2003-11-05",
+      "softcore": false,
+      "video": false,
+      "vote_average": 6.767,
+      "vote_count": 11462,
+      "media_type": "movie"
+    },
+    {
+      "adult": false,
+      "backdrop_path": "/bEVjkVlOGlXwD02Q3ybnAvDNxPV.jpg",
+      "genre_ids": [
+        18
+      ],
+      "id": 11393,
+      "name": "Matrix",
+      "original_language": "en",
+      "original_name": "Matrix",
+      "overview": "A murdered hitman is given a second chance at redemption by returning to Earth as a reluctant guardian, tasked with protecting people in danger while struggling against the darkness of his former life.",
+      "popularity": 3.2941,
+      "poster_path": "/sNrH17lMcPEgNPZTst95mgSkgzE.jpg",
+      "first_air_date": "1993-03-01",
+      "softcore": false,
+      "vote_average": 6.8,
+      "vote_count": 4,
+      "media_type": "tv",
+      "origin_country": [
+        "CA"
+      ]
+    },
+    {
+      "adult": false,
+      "backdrop_path": "/eJQcM8hukxWv8HcNLl7L6LKKswY.jpg",
+      "genre_ids": [
+        53,
+        28,
+        16,
+        878,
+        12
+      ],
+      "id": 21769,
+      "title": "Armitage: Dual Matrix",
+      "original_language": "ja",
+      "original_title": "アミテージ・ザ・サード DUAL-MATRIX",
+      "overview": "Naomi Armitage and Ross Sylibus have changed their names and live with their daughter Yoko as a happy and normal family on Mars — until an android riot breaks out at an anti-matter plant on Earth.",
+      "popularity": 2.4417,
+      "poster_path": "/tmila2EqReVL2Tz8HBvRGIjdI9N.jpg",
+      "release_date": "2002-03-22",
+      "softcore": false,
+      "video": false,
+      "vote_average": 6.371,
+      "vote_count": 62,
+      "media_type": "movie"
+    },
+    {
+      "adult": false,
+      "backdrop_path": "/2P3FyI9ZTe9duRIGpGPiDC3mQMf.jpg",
+      "genre_ids": [
+        99
+      ],
+      "id": 1217455,
+      "title": "The Matrix: Generation",
+      "original_language": "fr",
+      "original_title": "Matrix génération",
+      "overview": "After the 1999 premiere of the first Matrix movie, it became a pop culture phenomenon. A special documentary about the Matrix saga and its prophetic aspects.",
+      "popularity": 1.2105,
+      "poster_path": "/53McB8R9RUBxfINRxWaPwUMtL5Q.jpg",
+      "release_date": "2023-12-13",
+      "softcore": false,
+      "video": false,
+      "vote_average": 6.923,
+      "vote_count": 26,
+      "media_type": "movie"
+    },
+    {
+      "adult": false,
+      "backdrop_path": "/sxuGFodklW2heRH5lx6AlP0R75E.jpg",
+      "genre_ids": [
+        16,
+        878,
+        53
+      ],
+      "id": 33322,
+      "title": "Armitage III: Poly Matrix",
+      "original_language": "ja",
+      "original_title": "アミテージ・ザ・サード POLY-MATRIX",
+      "overview": "Ross Sylibus is assigned to a police unit on a Martian colony, to find that women are being murdered by a psychotic named D'anclaude. He is assigned a very unorthodox partner named Naomi Armitage, who seems to have links to the victims. To stir things up more, every victim is found to be an illegally made third-generation android.",
+      "popularity": 1.4464,
+      "poster_path": "/7sUCRdjGe7VggDCGIHywfguYdAK.jpg",
+      "release_date": "1996-06-25",
+      "softcore": false,
+      "video": false,
+      "vote_average": 6.353,
+      "vote_count": 75,
+      "media_type": "movie"
+    },
+    {
+      "adult": false,
+      "backdrop_path": "/lBdXACywnLwKUZmZkZ87djDQBeV.jpg",
+      "genre_ids": [
+        99
+      ],
+      "id": 14543,
+      "title": "The Matrix Revisited",
+      "original_language": "en",
+      "original_title": "The Matrix Revisited",
+      "overview": "The film goes behind the scenes of the 1999 sci-fi movie The Matrix.",
+      "popularity": 1.3139,
+      "poster_path": "/fNG2JOskhQnttmAaj2knM5h59Io.jpg",
+      "release_date": "2001-11-19",
+      "softcore": false,
+      "video": false,
+      "vote_average": 6.954,
+      "vote_count": 218,
+      "media_type": "movie"
+    },
+    {
+      "adult": false,
+      "backdrop_path": null,
+      "genre_ids": [
+        878,
+        10749
+      ],
+      "id": 51767,
+      "title": "Sexual Matrix",
+      "original_language": "en",
+      "original_title": "Sexual Matrix",
+      "overview": "A professor designing a machine designed to meet the naughtiest fantasies. In order to perfect the discovery, he performed tests on various subjects, aided by his very appealing assistant.",
+      "popularity": 0.8493,
+      "poster_path": "/vmhBIPKyYCWlp2PrIIc6EXZlP9Z.jpg",
+      "release_date": "2000-04-01",
+      "softcore": false,
+      "video": false,
+      "vote_average": 6.4,
+      "vote_count": 23,
+      "media_type": "movie"
+    },
+    {
+      "adult": false,
+      "id": 4381244,
+      "name": "Aurora Matrix",
+      "original_name": "Aurora Matrix",
+      "popularity": 0.1497,
+      "media_type": "person",
+      "gender": 3,
+      "known_for_department": "Acting",
+      "profile_path": "/l5ho43eQhxEEz7MEavjsieA7S1W.jpg",
+      "known_for": [
+        {
+          "adult": false,
+          "backdrop_path": "/7Iw6wdO2NVW0YbYvUm9H35LFfSe.jpg",
+          "id": 94038,
+          "name": "Canada's Drag Race",
+          "original_name": "Canada's Drag Race",
+          "overview": "Drag queens showcase their Canadian charisma, uniqueness, nerve, and talent to become Canada's Next Drag Superstar and to win the $100,000 grand prize.",
+          "poster_path": "/ksANjHUK5BqZU5OP2ngMSuosfQr.jpg",
+          "media_type": "tv",
+          "original_language": "en",
+          "genre_ids": [
+            10764
+          ],
+          "popularity": 15.6037,
+          "first_air_date": "2020-07-02",
+          "softcore": false,
+          "vote_average": 6.8,
+          "vote_count": 31,
+          "origin_country": [
+            "CA"
+          ]
+        },
+        {
+          "adult": false,
+          "backdrop_path": "/lsZyv5whBhq0XUeduDPqqUspWd7.jpg",
+          "id": 314487,
+          "name": "Canada's Drag Race: All Stars",
+          "original_name": "Canada's Drag Race: All Stars",
+          "overview": "Nine queens are back with unfinished business, competing for the chance to be crowned “Canada’s Ultimate All-Star” and win a cash prize of $100,000.",
+          "poster_path": "/sf7BBvU9QVI3acwJvi6nLZQgRtG.jpg",
+          "media_type": "tv",
+          "original_language": "en",
+          "genre_ids": [
+            10764
+          ],
+          "popularity": 3.9622,
+          "first_air_date": "2026-07-09",
+          "softcore": false,
+          "vote_average": 7.0,
+          "vote_count": 1,
+          "origin_country": [
+            "CA"
+          ]
+        },
+        {
+          "adult": false,
+          "backdrop_path": "/sywhQTm9xeG8FnirWCisIVps5rd.jpg",
+          "id": 245323,
+          "name": "Tongue Thai'd with Pangina Heals",
+          "original_name": "Tongue Thai'd with Pangina Heals",
+          "overview": "Pangina Heals, star of Drag Race Thailand and RuPaul’s Drag Race UK vs the World takes us on a food tour of Thai Town in Hollywood, CA. She challenges her guests to amp up the spice, from one dish to the next, as they spill secrets over a meal of Thai delicacies. Don’t get burned! Sweat it out with Pangina Heals.",
+          "poster_path": "/brERJFkJxsh1SxrwngWZK2BOg3B.jpg",
+          "media_type": "tv",
+          "original_language": "en",
+          "genre_ids": [
+            10767,
+            10764,
+            35
+          ],
+          "popularity": 2.5208,
+          "first_air_date": "2022-12-06",
+          "softcore": false,
+          "vote_average": 9.0,
+          "vote_count": 1,
+          "origin_country": [
+            "US"
+          ]
+        }
+      ]
+    },
+    {
+      "adult": false,
+      "backdrop_path": null,
+      "genre_ids": [],
+      "id": 555879,
+      "title": "Matrix",
+      "original_language": "en",
+      "original_title": "Matrix",
+      "overview": "The film is composed of receding planes in a landscape: a back garden and the houses beyond. The wooden lattice fence, visible in the image, marks the border between enclosed and open, private and public space, and forms both a fulcrum for the work and a formal grid by which the shots are framed and organised.",
+      "popularity": 0.2281,
+      "poster_path": "/AfFD10ZqEx2vkxM2yvRZkybsGB7.jpg",
+      "release_date": "1998-12-31",
+      "softcore": false,
+      "video": false,
+      "vote_average": 7.1,
+      "vote_count": 51,
+      "media_type": "movie"
+    },
+    {
+      "adult": false,
+      "backdrop_path": null,
+      "genre_ids": [],
+      "id": 373223,
+      "title": "Matrix",
+      "original_language": "en",
+      "original_title": "Matrix",
+      "overview": "Abstract art film made for gallery exhibition.",
+      "popularity": 0.183,
+      "poster_path": "/wx2s9xYeC6uP2auuuVg99yl4RpU.jpg",
+      "release_date": "1973-09-06",
+      "softcore": false,
+      "video": false,
+      "vote_average": 6.4,
+      "vote_count": 22,
+      "media_type": "movie"
+    },
+    {
+      "adult": false,
+      "backdrop_path": "/4FuxMYW1E1LHqSkWov2YwaziID3.jpg",
+      "genre_ids": [
+        99
+      ],
+      "id": 684431,
+      "title": "Making \"The Matrix\"",
+      "original_language": "en",
+      "original_title": "Making \"The Matrix\"",
+      "overview": "A promotional making-of documentary for the film The Matrix (1999) that devotes its time to explaining the digital and practical effects contained in the film. This is very interesting, seeing as how they're giving away the cinematic secrets that they created solely for the this movie, that have now been spoofed and referenced in countless other films.",
+      "popularity": 0.6695,
+      "poster_path": "/m2yIfRJYwpCgHON1Ig1pNKMWTxp.jpg",
+      "release_date": "1999-09-21",
+      "softcore": false,
+      "video": false,
+      "vote_average": 7.483,
+      "vote_count": 60,
+      "media_type": "movie"
+    },
+    {
+      "adult": false,
+      "backdrop_path": null,
+      "genre_ids": [
+        10759,
+        16,
+        35,
+        9648
+      ],
+      "id": 306887,
+      "name": "Matrix Dreads",
+      "original_language": "en",
+      "original_name": "Matrix Dreads",
+      "overview": "Matrix Dreads is a strange universe that suddenly appears in the middle of the city of Arlilowy and targets Zax, Hans, Ruzy and Suzy to be brought into the universe.",
+      "popularity": 0.4291,
+      "poster_path": "/mQbvyR1ak6xoJ41wmKtPjMhkBoy.jpg",
+      "first_air_date": "2027-10-01",
+      "softcore": false,
+      "vote_average": 0.0,
+      "vote_count": 0,
+      "media_type": "tv",
+      "origin_country": [
+        "MY"
+      ]
+    },
+    {
+      "adult": false,
+      "backdrop_path": "/2JCUdkC84MWnRQzOEMDO2i37tZy.jpg",
+      "genre_ids": [
+        16
+      ],
+      "id": 411948,
+      "title": "Matrix",
+      "original_language": "en",
+      "original_title": "Matrix",
+      "overview": "A piece of abstract cinema by John Whitney. A series squares follow a 3-dimensional track, each one with a slight delay after the other.",
+      "popularity": 0.2947,
+      "poster_path": "/wwGvUPEM6MRiXv3gRNaVUlUCHiT.jpg",
+      "release_date": "1971-05-18",
+      "softcore": false,
+      "video": false,
+      "vote_average": 7.3,
+      "vote_count": 3,
+      "media_type": "movie"
+    },
+    {
+      "adult": false,
+      "backdrop_path": null,
+      "genre_ids": [],
+      "id": 31636,
+      "name": "Matrix",
+      "original_language": "en",
+      "original_name": "Matrix",
+      "overview": "Matrix was an Italian news program and talks show television, broadcast on Canale 5, from 2005 and 2012, and rerun on Mediaset Plus: it was a rival program of RAI flagship news program Porta a Porta.",
+      "popularity": 0.16,
+      "poster_path": null,
+      "first_air_date": "",
+      "softcore": false,
+      "vote_average": 0.0,
+      "vote_count": 0,
+      "media_type": "tv",
+      "origin_country": [
+        "IT"
+      ]
+    },
+    {
+      "adult": false,
+      "backdrop_path": "/fMhPrsWnLGV05OsMcY7Bl1hZhDP.jpg",
+      "genre_ids": [
+        10765
+      ],
+      "id": 18401,
+      "name": "Paranormal Matrix",
+      "original_language": "en",
+      "original_name": "Paranormal Matrix",
+      "overview": "Katie Cook hosts as a team of investigators explores the unfamiliar and the unsettling. The strange and the unexplained. We uncover unexplained events through extraordinary first-person accounts and take viewers to a place beyond our realm. Truth may be stranger than fiction. Paranormal Matrix may be stranger than both.",
+      "popularity": 0.5456,
+      "poster_path": null,
+      "first_air_date": "2016-08-17",
+      "softcore": false,
+      "vote_average": 0.0,
+      "vote_count": 0,
+      "media_type": "tv",
+      "origin_country": [
+        "US"
+      ]
+    },
+    {
+      "adult": false,
+      "backdrop_path": "/eCJ7a1ndfdkfkziDAA2OvOsNbsz.jpg",
+      "genre_ids": [
+        35
+      ],
+      "id": 141225,
+      "title": "Buhera mátrix",
+      "original_language": "hu",
+      "original_title": "Buhera mátrix",
+      "overview": "Geri’s life flashes before him in the “Buhera Matrix,” a cringe-worthy slideshow of childhood photos from Pioneer camp to prom night. He relives the absurd clash between Mickey Mouse and socialist youth rituals, debates the perfect horse-chestnut hole size and survives the notorious fruit-game initiation. As the disastrous graduation and its Bavarian-style sacrifices cap off his painfully vivid memories, the film spins forward through Hungary’s late-20th-and-early-21st-century history through the eyes of a ’70s-born generation.",
+      "popularity": 0.6762,
+      "poster_path": "/mSA91zntAssOuzGiakE3foA1MM0.jpg",
+      "release_date": "2007-03-29",
+      "softcore": false,
+      "video": false,
+      "vote_average": 6.1,
+      "vote_count": 4,
+      "media_type": "movie"
+    }
+  ],
+  "total_pages": 7,
+  "total_results": 126
+}

@@ -1,0 +1,570 @@
+{
+  "adult": false,
+  "backdrop_path": "/tsRy63Mu5cu8etL1X7ZLyf7UP1M.jpg",
+  "created_by": [
+    {
+      "id": 66633,
+      "credit_id": "52542286760ee31328001a7b",
+      "name": "Vince Gilligan",
+      "original_name": "Vince Gilligan",
+      "gender": 2,
+      "profile_path": "/wJIxATESjzsjSgvRhVavOmdamXc.jpg"
+    }
+  ],
+  "episode_run_time": [],
+  "first_air_date": "2008-01-20",
+  "genres": [
+    {
+      "id": 18,
+      "name": "Drama"
+    },
+    {
+      "id": 80,
+      "name": "Crime"
+    }
+  ],
+  "homepage": "https://www.sonypictures.com/tv/breakingbad",
+  "id": 1396,
+  "in_production": false,
+  "languages": [
+    "en",
+    "de",
+    "es"
+  ],
+  "last_air_date": "2013-09-29",
+  "last_episode_to_air": {
+    "id": 62161,
+    "name": "Felina",
+    "overview": "All bad things must come to an end.",
+    "vote_average": 9.2,
+    "vote_count": 345,
+    "air_date": "2013-09-29",
+    "episode_number": 16,
+    "episode_type": "finale",
+    "production_code": null,
+    "runtime": 56,
+    "season_number": 5,
+    "show_id": 1396,
+    "still_path": "/pA0YwyhvdDXP3BEGL2grrIhq8aM.jpg"
+  },
+  "name": "Breaking Bad",
+  "next_episode_to_air": null,
+  "networks": [
+    {
+      "id": 174,
+      "logo_path": "/pmvRmATOCaDykE6JrVoeYxlFHw3.png",
+      "name": "AMC",
+      "origin_country": "US"
+    }
+  ],
+  "number_of_episodes": 62,
+  "number_of_seasons": 5,
+  "origin_country": [
+    "US"
+  ],
+  "original_language": "en",
+  "original_name": "Breaking Bad",
+  "overview": "Walter White, a New Mexico chemistry teacher, is diagnosed with Stage III cancer and given a prognosis of only two years left to live. He becomes filled with a sense of fearlessness and an unrelenting desire to secure his family's financial future at any cost as he enters the dangerous world of drugs and crime.",
+  "popularity": 134.5608,
+  "poster_path": "/anFx9aTOOYqgS3v7x3R84Kz67ly.jpg",
+  "production_companies": [
+    {
+      "id": 11073,
+      "logo_path": "/wHs44fktdoj6c378ZbSWfzKsM2Z.png",
+      "name": "Sony Pictures Television",
+      "origin_country": "US"
+    },
+    {
+      "id": 33742,
+      "logo_path": "/2jdh2sEa0R6y6uT0F7g0IgA2WO8.png",
+      "name": "High Bridge Productions",
+      "origin_country": "US"
+    },
+    {
+      "id": 2605,
+      "logo_path": "/laozEkjKJlxkbAnhUmqbtTT5z60.png",
+      "name": "Gran Via Productions",
+      "origin_country": "US"
+    }
+  ],
+  "production_countries": [
+    {
+      "iso_3166_1": "US",
+      "name": "United States"
+    }
+  ],
+  "seasons": [
+    {
+      "air_date": "2009-02-17",
+      "episode_count": 9,
+      "id": 3577,
+      "name": "Specials",
+      "overview": "",
+      "poster_path": "/4RaIvSQgHHHPfaI1jFqaMR8UJWM.jpg",
+      "season_number": 0,
+      "vote_average": 0.0
+    },
+    {
+      "air_date": "2008-01-20",
+      "episode_count": 7,
+      "id": 3572,
+      "name": "Season 1",
+      "overview": "High school chemistry teacher Walter White's life is suddenly transformed by a dire medical diagnosis. Street-savvy former student Jesse Pinkman \"teaches\" Walter a new trade.",
+      "poster_path": "/1BP4xYv9ZG4ZVHkL7ocOziBbSYH.jpg",
+      "season_number": 1,
+      "vote_average": 8.4
+    }
+  ],
+  "softcore": false,
+  "spoken_languages": [
+    {
+      "english_name": "English",
+      "iso_639_1": "en",
+      "name": "English"
+    },
+    {
+      "english_name": "German",
+      "iso_639_1": "de",
+      "name": "Deutsch"
+    },
+    {
+      "english_name": "Spanish",
+      "iso_639_1": "es",
+      "name": "Español"
+    }
+  ],
+  "status": "Ended",
+  "tagline": "Change the equation.",
+  "type": "Scripted",
+  "vote_average": 8.962,
+  "vote_count": 19372,
+  "credits": {
+    "cast": [
+      {
+        "adult": false,
+        "gender": 2,
+        "id": 17419,
+        "known_for_department": "Acting",
+        "name": "Bryan Cranston",
+        "original_name": "Bryan Cranston",
+        "popularity": 4.4558,
+        "profile_path": "/kNyTXGkiSP8W4Gs60hF7UoxZnWN.jpg",
+        "character": "Walter White",
+        "credit_id": "52542282760ee313280017f9",
+        "order": 0
+      },
+      {
+        "adult": false,
+        "gender": 2,
+        "id": 84497,
+        "known_for_department": "Acting",
+        "name": "Aaron Paul",
+        "original_name": "Aaron Paul",
+        "popularity": 3.2692,
+        "profile_path": "/8Ac9uuoYwZoYVAIJfRLzzLsGGJn.jpg",
+        "character": "Jesse Pinkman",
+        "credit_id": "52542282760ee31328001845",
+        "order": 1
+      },
+      {
+        "adult": false,
+        "gender": 1,
+        "id": 134531,
+        "known_for_department": "Acting",
+        "name": "Anna Gunn",
+        "original_name": "Anna Gunn",
+        "popularity": 3.0818,
+        "profile_path": "/hpLIVwBH8VpxWBBCImHspVae9yP.jpg",
+        "character": "Skyler White",
+        "credit_id": "52542282760ee3132800181b",
+        "order": 2
+      },
+      {
+        "adult": false,
+        "gender": 2,
+        "id": 209674,
+        "known_for_department": "Acting",
+        "name": "RJ Mitte",
+        "original_name": "RJ Mitte",
+        "popularity": 2.1665,
+        "profile_path": "/sNPA92ZrssYhlaB1UA2pWcLD9db.jpg",
+        "character": "Walter White Jr.",
+        "credit_id": "52542284760ee313280018a9",
+        "order": 3
+      },
+      {
+        "adult": false,
+        "gender": 2,
+        "id": 14329,
+        "known_for_department": "Acting",
+        "name": "Dean Norris",
+        "original_name": "Dean Norris",
+        "popularity": 3.7404,
+        "profile_path": "/mKRrEbsxAX3ro700HsViFArRM7l.jpg",
+        "character": "Hank Schrader",
+        "credit_id": "52542283760ee3132800187b",
+        "order": 4
+      },
+      {
+        "adult": false,
+        "gender": 1,
+        "id": 1217934,
+        "known_for_department": "Acting",
+        "name": "Betsy Brandt",
+        "original_name": "Betsy Brandt",
+        "popularity": 1.2966,
+        "profile_path": "/xAnuzyjdMbQq9L1c4JNwXL52Wm4.jpg",
+        "character": "Marie Schrader",
+        "credit_id": "52542283760ee31328001891",
+        "order": 5
+      },
+      {
+        "adult": false,
+        "gender": 2,
+        "id": 59410,
+        "known_for_department": "Acting",
+        "name": "Bob Odenkirk",
+        "original_name": "Bob Odenkirk",
+        "popularity": 3.5048,
+        "profile_path": "/rF0Lb6SBhGSTvjRffmlKRSeI3jE.jpg",
+        "character": "Saul Goodman",
+        "credit_id": "5271b180760ee35afc09bb8d",
+        "order": 7
+      },
+      {
+        "adult": false,
+        "gender": 2,
+        "id": 783,
+        "known_for_department": "Acting",
+        "name": "Jonathan Banks",
+        "original_name": "Jonathan Banks",
+        "popularity": 3.6477,
+        "profile_path": "/bswk26L13PvY4iMTwUTAsepXCLv.jpg",
+        "character": "Mike Ehrmantraut",
+        "credit_id": "5271b1e6760ee35af60941ad",
+        "order": 9
+      }
+    ],
+    "crew": [
+      {
+        "adult": false,
+        "gender": 2,
+        "id": 1223193,
+        "known_for_department": "Writing",
+        "name": "George Mastras",
+        "original_name": "George Mastras",
+        "popularity": 0.4728,
+        "profile_path": "/2K0NELbA0Ow45ECudbO2eFc1Fe4.jpg",
+        "credit_id": "64189e9c6a2227008de8d158",
+        "department": "Production",
+        "job": "Co-Executive Producer"
+      },
+      {
+        "adult": false,
+        "gender": 1,
+        "id": 1537674,
+        "known_for_department": "Costume & Make-Up",
+        "name": "Jennifer Bryan",
+        "original_name": "Jennifer Bryan",
+        "popularity": 0.1843,
+        "profile_path": "/oA5QovyVfEG0SUIs0DIhGsriyok.jpg",
+        "credit_id": "6418a1a7a14bef00b815158a",
+        "department": "Costume & Make-Up",
+        "job": "Costume Design"
+      },
+      {
+        "adult": false,
+        "gender": 2,
+        "id": 103009,
+        "known_for_department": "Writing",
+        "name": "Thomas Schnauz",
+        "original_name": "Thomas Schnauz",
+        "popularity": 0.8197,
+        "profile_path": "/uMz5wsgv6QQAgFI809SgCCbwYn9.jpg",
+        "credit_id": "67ac7024f71a3783e1bb4ea5",
+        "department": "Production",
+        "job": "Co-Executive Producer"
+      }
+    ]
+  },
+  "videos": {
+    "results": [
+      {
+        "iso_639_1": "en",
+        "iso_3166_1": "US",
+        "name": "Breaking Bad - Full Series Trailer",
+        "key": "VFkjBy2b50Q",
+        "site": "YouTube",
+        "size": 1080,
+        "type": "Trailer",
+        "official": false,
+        "id": "6abec1d63b14b1600ae7400f",
+        "published_at": "2024-09-17T16:44:25.000Z"
+      }
+    ]
+  },
+  "watch/providers": {
+    "results": {
+      "CA": {
+        "link": "https://www.themoviedb.org/tv/1396-breaking-bad/watch?locale=CA",
+        "buy": [
+          {
+            "logo_path": "/qdEGArH3lKfFnAtYXMkSYk5wxuG.png",
+            "provider_id": 2,
+            "provider_name": "Apple TV Store",
+            "display_priority": 8
+          },
+          {
+            "logo_path": "/jn6TLbtaTZntTRX9UYucHJvpQx1.png",
+            "provider_id": 10,
+            "provider_name": "Amazon Video",
+            "display_priority": 57
+          }
+        ],
+        "flatrate": [
+          {
+            "logo_path": "/rK1KljqmbvO9HQa1PBFLILWah72.png",
+            "provider_id": 8,
+            "provider_name": "Netflix",
+            "display_priority": 5
+          },
+          {
+            "logo_path": "/eGUwOOIxcazwEBxqJpSN5sWEu6V.png",
+            "provider_id": 1796,
+            "provider_name": "Netflix Standard with Ads",
+            "display_priority": 92
+          }
+        ]
+      },
+      "GB": {
+        "link": "https://www.themoviedb.org/tv/1396-breaking-bad/watch?locale=GB",
+        "buy": [
+          {
+            "logo_path": "/qdEGArH3lKfFnAtYXMkSYk5wxuG.png",
+            "provider_id": 2,
+            "provider_name": "Apple TV Store",
+            "display_priority": 8
+          },
+          {
+            "logo_path": "/jn6TLbtaTZntTRX9UYucHJvpQx1.png",
+            "provider_id": 10,
+            "provider_name": "Amazon Video",
+            "display_priority": 12
+          },
+          {
+            "logo_path": "/nNkZ1JKe6vNhzti14KiKEUWHE6H.png",
+            "provider_id": 130,
+            "provider_name": "Sky Store",
+            "display_priority": 22
+          }
+        ],
+        "flatrate": [
+          {
+            "logo_path": "/rK1KljqmbvO9HQa1PBFLILWah72.png",
+            "provider_id": 8,
+            "provider_name": "Netflix",
+            "display_priority": 1
+          },
+          {
+            "logo_path": "/eGUwOOIxcazwEBxqJpSN5sWEu6V.png",
+            "provider_id": 1796,
+            "provider_name": "Netflix Standard with Ads",
+            "display_priority": 87
+          }
+        ]
+      },
+      "US": {
+        "link": "https://www.themoviedb.org/tv/1396-breaking-bad/watch?locale=US",
+        "buy": [
+          {
+            "logo_path": "/jn6TLbtaTZntTRX9UYucHJvpQx1.png",
+            "provider_id": 10,
+            "provider_name": "Amazon Video",
+            "display_priority": 12
+          },
+          {
+            "logo_path": "/qdEGArH3lKfFnAtYXMkSYk5wxuG.png",
+            "provider_id": 2,
+            "provider_name": "Apple TV Store",
+            "display_priority": 13
+          },
+          {
+            "logo_path": "/aZRENwYILujqs0RVOZutTh0BVGV.png",
+            "provider_id": 3,
+            "provider_name": "Google Play Movies",
+            "display_priority": 26
+          },
+          {
+            "logo_path": "/wpOt6x0dRxTrIzuBosto4LGd7E9.png",
+            "provider_id": 7,
+            "provider_name": "Fandango At Home",
+            "display_priority": 43
+          }
+        ],
+        "flatrate": [
+          {
+            "logo_path": "/rK1KljqmbvO9HQa1PBFLILWah72.png",
+            "provider_id": 8,
+            "provider_name": "Netflix",
+            "display_priority": 3
+          },
+          {
+            "logo_path": "/eGUwOOIxcazwEBxqJpSN5sWEu6V.png",
+            "provider_id": 1796,
+            "provider_name": "Netflix Standard with Ads",
+            "display_priority": 155
+          }
+        ]
+      }
+    }
+  },
+  "external_ids": {
+    "imdb_id": "tt0903747",
+    "freebase_mid": "/m/03d34x8",
+    "freebase_id": "/en/breaking_bad",
+    "tvdb_id": 81189,
+    "tvrage_id": 18164,
+    "wikidata_id": "Q1079",
+    "facebook_id": "BreakingBad",
+    "instagram_id": "breakingbad",
+    "twitter_id": "BreakingBad"
+  },
+  "images": {
+    "backdrops": [
+      {
+        "aspect_ratio": 1.777,
+        "height": 1688,
+        "iso_3166_1": null,
+        "iso_639_1": null,
+        "file_path": "/tsRy63Mu5cu8etL1X7ZLyf7UP1M.jpg",
+        "vote_average": 6.406,
+        "vote_count": 37,
+        "width": 3000
+      },
+      {
+        "aspect_ratio": 1.778,
+        "height": 2160,
+        "iso_3166_1": "US",
+        "iso_639_1": "en",
+        "file_path": "/hwIAR9FDsKULo8efoOUuxsFtO2u.jpg",
+        "vote_average": 5.786,
+        "vote_count": 7,
+        "width": 3840
+      }
+    ],
+    "logos": [
+      {
+        "aspect_ratio": 1.68,
+        "height": 1300,
+        "iso_3166_1": "US",
+        "iso_639_1": "en",
+        "file_path": "/chw44B2VnLha8iiTdyZcIW0ZELC.png",
+        "vote_average": 6.312,
+        "vote_count": 8,
+        "width": 2184
+      },
+      {
+        "aspect_ratio": 1.68,
+        "height": 219,
+        "iso_3166_1": "US",
+        "iso_639_1": "en",
+        "file_path": "/ojzKpMUAcA91P6wF0TfCyAvvYLw.svg",
+        "vote_average": 2.278,
+        "vote_count": 3,
+        "width": 368
+      },
+      {
+        "aspect_ratio": 1.68,
+        "height": 219,
+        "iso_3166_1": "US",
+        "iso_639_1": "en",
+        "file_path": "/bM2bNffZlZ2UxZqwHaxr5VS3UUI.svg",
+        "vote_average": 2.066,
+        "vote_count": 5,
+        "width": 368
+      },
+      {
+        "aspect_ratio": 5.109,
+        "height": 1200,
+        "iso_3166_1": "US",
+        "iso_639_1": "en",
+        "file_path": "/h6yDiAXP5AyOzXHTxjUssYOGbG3.png",
+        "vote_average": 2.066,
+        "vote_count": 6,
+        "width": 6131
+      },
+      {
+        "aspect_ratio": 1.681,
+        "height": 464,
+        "iso_3166_1": "US",
+        "iso_639_1": "en",
+        "file_path": "/72OJ4Uqmdi8DwPqfjQtz7IG43cc.png",
+        "vote_average": 1.75,
+        "vote_count": 4,
+        "width": 780
+      },
+      {
+        "aspect_ratio": 5.109,
+        "height": 1200,
+        "iso_3166_1": "US",
+        "iso_639_1": "en",
+        "file_path": "/nhjOtFmSRYjd6wRNj3eXVdB6xQO.png",
+        "vote_average": 1.75,
+        "vote_count": 2,
+        "width": 6131
+      },
+      {
+        "aspect_ratio": 1.584,
+        "height": 536,
+        "iso_3166_1": "US",
+        "iso_639_1": "en",
+        "file_path": "/jkfeiZ6LubWG9VYqrhHeXoBCXH7.png",
+        "vote_average": 1.434,
+        "vote_count": 5,
+        "width": 849
+      },
+      {
+        "aspect_ratio": 1.748,
+        "height": 290,
+        "iso_3166_1": "US",
+        "iso_639_1": "en",
+        "file_path": "/8opNqe6yydrd12HgdEORcrxyDMQ.png",
+        "vote_average": 0.166,
+        "vote_count": 1,
+        "width": 507
+      },
+      {
+        "aspect_ratio": 1.677,
+        "height": 1300,
+        "iso_3166_1": "US",
+        "iso_639_1": "en",
+        "file_path": "/i5ZfXRq8RjBNyy4SoCUoJOlsBJ4.png",
+        "vote_average": 0.0,
+        "vote_count": 0,
+        "width": 2180
+      }
+    ],
+    "posters": [
+      {
+        "aspect_ratio": 0.667,
+        "height": 3000,
+        "iso_3166_1": "US",
+        "iso_639_1": "en",
+        "file_path": "/anFx9aTOOYqgS3v7x3R84Kz67ly.jpg",
+        "vote_average": 6.978,
+        "vote_count": 22,
+        "width": 2000
+      },
+      {
+        "aspect_ratio": 0.667,
+        "height": 1500,
+        "iso_3166_1": "US",
+        "iso_639_1": "en",
+        "file_path": "/ineLOBPG8AZsluYwnkMpHRyu7L.jpg",
+        "vote_average": 6.696,
+        "vote_count": 23,
+        "width": 1000
+      }
+    ]
+  }
+}
