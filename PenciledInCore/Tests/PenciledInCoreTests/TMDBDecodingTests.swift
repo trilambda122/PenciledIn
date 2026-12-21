@@ -158,6 +158,45 @@ struct TMDBDecodingTests {
         #expect(detail.availability.rent.isEmpty)
     }
 
+    @Test("Movie availability on its own matches the availability inside detail")
+    func movieAvailability() async throws {
+        let (catalog, _) = makeCatalog(body: try Fixture.tmdb("movie-watch-providers"))
+        let (detailCatalog, _) = makeCatalog(body: try Fixture.tmdb("movie-detail"))
+
+        let availability = try await catalog.availability(tmdbID: 603, mediaType: .movie)
+
+        #expect(availability.subscription.map(\.name) == ["YouTube TV"])
+        #expect(availability.free.map(\.name) == ["Pluto TV"])
+        #expect(availability.rent.map(\.id) == [10, 2, 3, 192, 7, 486, 538])
+        #expect(availability.buy.count == 5)
+        #expect(
+            availability
+                == (try await detailCatalog.detail(tmdbID: 603, mediaType: .movie)).availability)
+    }
+
+    @Test("TV availability lists the subscription services in display order")
+    func tvAvailability() async throws {
+        let (catalog, _) = makeCatalog(body: try Fixture.tmdb("tv-watch-providers"))
+
+        let availability = try await catalog.availability(tmdbID: 1396, mediaType: .tv)
+
+        #expect(availability.subscription.map(\.id) == [8, 1796])
+        #expect(availability.subscription.first?.name == "Netflix")
+        #expect(availability.buy.map(\.id) == [10, 2, 3, 7])
+        #expect(availability.free.isEmpty)
+    }
+
+    @Test("A title available nowhere in the United States has no availability")
+    func availabilityOutsideTheUnitedStates() async throws {
+        let body = try json([
+            "id": 603,
+            "results": ["GB": ["flatrate": [["provider_id": 8, "provider_name": "Netflix"]]]],
+        ])
+        let (catalog, _) = makeCatalog(body: body)
+
+        #expect(try await catalog.availability(tmdbID: 603, mediaType: .movie).isEmpty)
+    }
+
     @Test("A title that does not exist is reported as not found")
     func notFound() async throws {
         let (catalog, _) = makeCatalog(status: 404, body: try Fixture.tmdb("not-found"))

@@ -234,7 +234,7 @@ struct TMDBDetailResponse: Decodable {
             logoPath: mappedLogoPath,
             cast: mappedCast,
             trailer: mappedTrailer,
-            availability: mappedAvailability
+            availability: watchProviders?.results?.unitedStates?.availability ?? .none
         )
     }
 
@@ -293,20 +293,21 @@ struct TMDBDetailResponse: Decodable {
         return (english + neutral).lazy.compactMap { ResponseSanitizer.imagePath($0.filePath) }
             .first
     }
+}
 
-    private var mappedAvailability: WatchAvailability {
-        guard let country = watchProviders?.results?.unitedStates else { return .none }
-        let free = (country.free?.elements ?? []) + (country.ads?.elements ?? [])
-        return WatchAvailability(
-            subscription: Self.providers(country.flatrate?.elements ?? []),
-            free: Self.providers(free),
-            rent: Self.providers(country.rent?.elements ?? []),
-            buy: Self.providers(country.buy?.elements ?? [])
+extension TMDBDetailResponse.Country {
+    /// The country's providers, grouped the way the app shows them.
+    var availability: WatchAvailability {
+        WatchAvailability(
+            subscription: Self.providers(flatrate?.elements ?? []),
+            free: Self.providers((free?.elements ?? []) + (ads?.elements ?? [])),
+            rent: Self.providers(rent?.elements ?? []),
+            buy: Self.providers(buy?.elements ?? [])
         )
     }
 
     /// One group of providers in TMDB's display order, without repeats.
-    private static func providers(_ providers: [Provider]) -> [WatchProvider] {
+    private static func providers(_ providers: [TMDBDetailResponse.Provider]) -> [WatchProvider] {
         var seen: Set<Int> = []
         var result: [WatchProvider] = []
         let ordered = providers.sorted {
@@ -329,5 +330,18 @@ struct TMDBDetailResponse: Decodable {
                 ))
         }
         return result
+    }
+}
+
+/// The answer to a request for one title's availability on its own.
+struct TMDBWatchProvidersResponse: Decodable {
+    let id: Int
+    let results: TMDBDetailResponse.Countries
+
+    /// United States availability for the title that was asked for, or `nil`
+    /// if the response describes a different title.
+    func availability(tmdbID: Int) -> WatchAvailability? {
+        guard id == tmdbID else { return nil }
+        return results.unitedStates?.availability ?? WatchAvailability.none
     }
 }

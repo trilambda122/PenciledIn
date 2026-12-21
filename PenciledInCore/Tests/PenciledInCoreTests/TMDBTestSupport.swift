@@ -66,10 +66,25 @@ func json(_ object: Any) throws -> Data {
 /// Every call the catalog offers, so one test can run against all of them.
 enum CatalogCall: String, CaseIterable, Sendable, CustomTestStringConvertible {
     case search, trendingThisWeek, nowPlaying, upcoming, movieDetail, tvDetail
+    case movieAvailability, tvAvailability
 
     var testDescription: String { rawValue }
 
-    var isList: Bool { self != .movieDetail && self != .tvDetail }
+    /// Whether the call returns a list of titles.
+    var isList: Bool {
+        switch self {
+        case .search, .trendingThisWeek, .nowPlaying, .upcoming: true
+        case .movieDetail, .tvDetail, .movieAvailability, .tvAvailability: false
+        }
+    }
+
+    /// The title a single-title call asks for.
+    var tmdbID: Int {
+        switch self {
+        case .tvDetail, .tvAvailability: 1396
+        default: 603
+        }
+    }
 
     func perform(on catalog: any TitleCatalog) async throws {
         switch self {
@@ -79,6 +94,8 @@ enum CatalogCall: String, CaseIterable, Sendable, CustomTestStringConvertible {
         case .upcoming: _ = try await catalog.upcoming()
         case .movieDetail: _ = try await catalog.detail(tmdbID: 603, mediaType: .movie)
         case .tvDetail: _ = try await catalog.detail(tmdbID: 1396, mediaType: .tv)
+        case .movieAvailability: _ = try await catalog.availability(tmdbID: 603, mediaType: .movie)
+        case .tvAvailability: _ = try await catalog.availability(tmdbID: 1396, mediaType: .tv)
         }
     }
 }

@@ -72,16 +72,43 @@ struct TMDBRequestTests {
             ])
     }
 
+    @Test(
+        "Availability asks for the title's watch providers and nothing else",
+        arguments: [
+            (MediaType.movie, 603, "/3/movie/603/watch/providers"),
+            (MediaType.tv, 1396, "/3/tv/1396/watch/providers"),
+        ])
+    func availabilityRequest(mediaType: MediaType, tmdbID: Int, path: String) async throws {
+        let body = try json(["id": tmdbID, "results": [String: Any]()])
+        let (catalog, transport) = makeCatalog(body: body)
+
+        _ = try await catalog.availability(tmdbID: tmdbID, mediaType: mediaType)
+
+        let request = try #require(await transport.requests.first)
+        #expect(request.url?.path == path)
+        #expect(request.url?.query == nil)
+    }
+
+    @Test("An availability request for an impossible identifier makes no request")
+    func invalidAvailabilityIDMakesNoRequest() async throws {
+        let (catalog, transport) = makeCatalog(body: emptyList)
+
+        await #expect(throws: TitleCatalogError.notFound) {
+            try await catalog.availability(tmdbID: 0, mediaType: .tv)
+        }
+        #expect(await transport.requests.isEmpty)
+    }
+
     // MARK: The token
 
     @Test(
         "The token is sent in the Authorization header and never in the URL",
         arguments: CatalogCall.allCases)
     func tokenStaysOutOfTheURL(call: CatalogCall) async throws {
-        let body =
-            call.isList
-            ? emptyList
-            : try json(["id": call == .movieDetail ? 603 : 1396, "title": "A", "name": "A"])
+        let single: [String: Any] = [
+            "id": call.tmdbID, "title": "A", "name": "A", "results": [String: Any](),
+        ]
+        let body = call.isList ? emptyList : try json(single)
         let (catalog, transport) = makeCatalog(body: body)
 
         try await call.perform(on: catalog)
@@ -238,6 +265,13 @@ struct TMDBRequestTests {
             await #expect(throws: CancellationError.self) {
                 try await catalog.trendingThisWeek()
             }
+        }
+    }
+
+    @Test("Without a key, every call reports the key as rejected", arguments: CatalogCall.allCases)
+    func unconfiguredCatalog(call: CatalogCall) async {
+        await #expect(throws: TitleCatalogError.unauthorized) {
+            try await call.perform(on: UnconfiguredTitleCatalog())
         }
     }
 

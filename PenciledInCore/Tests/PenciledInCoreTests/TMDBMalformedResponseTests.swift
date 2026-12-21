@@ -219,6 +219,42 @@ struct TMDBMalformedResponseTests {
         }
     }
 
+    @Test(
+        "A malformed availability response is rejected",
+        arguments: [
+            #"{"id":603}"#,
+            #"{"id":604,"results":{}}"#,
+            #"{"id":603,"results":[]}"#,
+            #"{"id":603,"results":{"US":"everywhere"}}"#,
+            #"{"id":603,"results":{"US":{"flatrate":"Netflix"}}}"#,
+        ])
+    func malformedAvailability(body: String) async {
+        let (catalog, _) = makeCatalog(body: Data(body.utf8))
+
+        await #expect(throws: TitleCatalogError.malformedResponse) {
+            try await catalog.availability(tmdbID: 603, mediaType: .movie)
+        }
+    }
+
+    @Test("Oversized and bad provider entries in an availability response are handled")
+    func availabilityIsBoundedAndFiltered() async throws {
+        let providers: [Any] =
+            [["provider_id": "x", "provider_name": "Bad"], NSNull(), 4]
+            + (1...2_000).map {
+                ["provider_id": $0, "provider_name": "Service \($0)", "display_priority": $0]
+            }
+        let body = try json([
+            "id": 603, "results": ["US": ["flatrate": providers, "ads": providers]],
+        ])
+        let (catalog, _) = makeCatalog(body: body)
+
+        let availability = try await catalog.availability(tmdbID: 603, mediaType: .movie)
+
+        #expect(availability.subscription.count == 20)
+        #expect(availability.subscription.first?.name == "Service 1")
+        #expect(availability.free.count == 20)
+    }
+
     @Test("A TV detail that carries only a movie's title field is rejected")
     func tvDetailNeedsAName() async throws {
         let (catalog, _) = makeCatalog(body: try json(["id": 1396, "title": "Breaking Bad"]))

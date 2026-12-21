@@ -74,6 +74,20 @@ public struct TMDBTitleCatalog: TitleCatalog {
         return detail
     }
 
+    public func availability(tmdbID: Int, mediaType: MediaType) async throws -> WatchAvailability {
+        guard tmdbID > 0 else { throw TitleCatalogError.notFound }
+
+        let response = try await get(
+            "/\(mediaType.rawValue)/\(tmdbID)/watch/providers",
+            query: [],
+            as: TMDBWatchProvidersResponse.self
+        )
+        guard let availability = response.availability(tmdbID: tmdbID) else {
+            throw TitleCatalogError.malformedResponse
+        }
+        return availability
+    }
+
     // MARK: Requests
 
     private func movieList(_ path: String) async throws -> [TitleSummary] {
@@ -94,7 +108,9 @@ public struct TMDBTitleCatalog: TitleCatalog {
         components.scheme = "https"
         components.host = Self.host
         components.path = "/3" + path
-        components.queryItems = query
+        if !query.isEmpty {
+            components.queryItems = query
+        }
         // URLComponents leaves "+" alone, and servers read it as a space.
         components.percentEncodedQuery = components.percentEncodedQuery?
             .replacingOccurrences(of: "+", with: "%2B")

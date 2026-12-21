@@ -19,6 +19,7 @@ Expected uses:
 | Coming soon | `/movie/upcoming` |
 | Movie detail | `/movie/{id}` with `append_to_response=credits,videos,watch/providers,external_ids,images` |
 | TV detail | `/tv/{id}` with the same `append_to_response` |
+| Where to watch, for the Watchlist's service stubs and My Services filter | `/movie/{id}/watch/providers` and `/tv/{id}/watch/providers` |
 | Image sizes and base URL | `/configuration` |
 
 Status: implemented as `TMDBTitleCatalog` and confirmed against the live service on 2026-12-21. Saved responses are in `PenciledInCore/Tests/PenciledInCoreTests/Fixtures/tmdb`.

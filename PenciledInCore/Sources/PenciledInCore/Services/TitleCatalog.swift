@@ -33,4 +33,39 @@ public protocol TitleCatalog: Sendable {
 
     /// Everything the Detail screen needs for one title.
     func detail(tmdbID: Int, mediaType: MediaType) async throws -> TitleDetail
+
+    /// Where one title can be watched in the United States. A smaller request
+    /// than `detail`, for labelling the posters on the Watchlist.
+    func availability(tmdbID: Int, mediaType: MediaType) async throws -> WatchAvailability
+}
+
+/// The catalog used when the app has no TMDB key. Every call reports the key
+/// as rejected, so each screen shows its error state instead of crashing. The
+/// saved watchlist still works.
+public struct UnconfiguredTitleCatalog: TitleCatalog {
+    public init() {}
+
+    public func search(_ query: String) async throws -> [TitleSummary] {
+        throw TitleCatalogError.unauthorized
+    }
+
+    public func trendingThisWeek() async throws -> [TitleSummary] {
+        throw TitleCatalogError.unauthorized
+    }
+
+    public func nowPlaying() async throws -> [TitleSummary] {
+        throw TitleCatalogError.unauthorized
+    }
+
+    public func upcoming() async throws -> [TitleSummary] {
+        throw TitleCatalogError.unauthorized
+    }
+
+    public func detail(tmdbID: Int, mediaType: MediaType) async throws -> TitleDetail {
+        throw TitleCatalogError.unauthorized
+    }
+
+    public func availability(tmdbID: Int, mediaType: MediaType) async throws -> WatchAvailability {
+        throw TitleCatalogError.unauthorized
+    }
 }

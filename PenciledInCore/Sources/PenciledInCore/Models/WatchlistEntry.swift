@@ -45,6 +45,10 @@ public final class WatchlistEntry {
         MediaType(rawValue: mediaTypeRawValue) ?? .movie
     }
 
+    /// Identifies the title: the media type and TMDB identifier together,
+    /// such as `movie/603`. It matches `TitleSummary.id`.
+    public var titleID: String { "\(mediaTypeRawValue)/\(tmdbID)" }
+
     init(
         tmdbID: Int,
         mediaType: MediaType,
