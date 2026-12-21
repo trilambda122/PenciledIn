@@ -10,6 +10,12 @@
       "Base",
     ],
   },
+  "packages": [
+    {
+      "kind": "local",
+      "path": "PenciledInCore",
+    },
+  ],
   "files": [
     {
       "kind": "folder",
@@ -36,6 +42,13 @@
         { "path": "<PRODUCTS>/PenciledInTests.xctest", "id": "3556285530D9B53100113A2F", "type": "wrapper.cfbundle", "index": false },
         { "path": "<PRODUCTS>/PenciledInUITests.xctest", "id": "3556285F30D9B53100113A2F", "type": "wrapper.cfbundle", "index": false },
       ],
+    }, {
+      "kind": "group",
+      "path": "Config",
+      "children": [
+        { "path": "App.xcconfig" },
+        { "path": "Secrets.example.xcconfig" },
+      ],
     },
   ],
   "targets": [
@@ -44,10 +57,21 @@
       "id": "3556284330D9B52F00113A2F",
       "product": "Products/PenciledIn.app",
       "product-type": "application",
+      "specialized-configurations": [
+        { "name": "Debug", "file": "Config/App.xcconfig" },
+        { "name": "Release", "file": "Config/App.xcconfig" },
+      ],
       "build-phases": [
         "compile-sources",
         "frameworks",
         "resources",
+      ],
+      "package-product-members": [
+        {
+          "package": "PenciledInCore",
+          "product-name": "PenciledInCore",
+          "build-phase": { "build-phase": "frameworks" },
+        },
       ],
       "build-settings": {
         "ASSETCATALOG_COMPILER_APPICON_NAME": "App Icon & Top Shelf Image",
@@ -75,7 +99,7 @@
         "SWIFT_DEFAULT_ACTOR_ISOLATION": "MainActor",
         "SWIFT_EMIT_LOC_STRINGS": "YES",
         "SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY": "YES",
-        "SWIFT_VERSION": "5.0",
+        "SWIFT_VERSION": "6.0",
         "TARGETED_DEVICE_FAMILY": "3",
       },
     }, {
@@ -104,7 +128,7 @@
         "SWIFT_APPROACHABLE_CONCURRENCY": "YES",
         "SWIFT_EMIT_LOC_STRINGS": "NO",
         "SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY": "YES",
-        "SWIFT_VERSION": "5.0",
+        "SWIFT_VERSION": "6.0",
         "TARGETED_DEVICE_FAMILY": "3",
         "TEST_HOST": "$(BUILT_PRODUCTS_DIR)/PenciledIn.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/PenciledIn",
         "TVOS_DEPLOYMENT_TARGET": "27.3",
@@ -134,7 +158,7 @@
         "SWIFT_APPROACHABLE_CONCURRENCY": "YES",
         "SWIFT_EMIT_LOC_STRINGS": "NO",
         "SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY": "YES",
-        "SWIFT_VERSION": "5.0",
+        "SWIFT_VERSION": "6.0",
         "TARGETED_DEVICE_FAMILY": "3",
         "TEST_TARGET_NAME": "PenciledIn",
       },

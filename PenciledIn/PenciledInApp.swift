@@ -5,28 +5,37 @@
 //  Created by Shane Schilling on 12/21/26.
 //
 
-import SwiftUI
+import PenciledInCore
 import SwiftData
+import SwiftUI
 
 @main
 struct PenciledInApp: App {
-    var sharedModelContainer: ModelContainer = {
-        let schema = Schema([
-            Item.self,
-        ])
-        let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
+    private let modelContainer: ModelContainer
 
+    init() {
+        // Test runs keep their data in memory with CloudKit off, so they never
+        // read or write the real watchlist in iCloud.
+        let storage: PenciledInSchema.Storage = Self.isRunningTests ? .inMemory : .cloudKit
         do {
-            return try ModelContainer(for: schema, configurations: [modelConfiguration])
+            modelContainer = try PenciledInSchema.makeContainer(storage: storage)
         } catch {
-            fatalError("Could not create ModelContainer: \(error)")
+            fatalError("Could not create the model container: \(error)")
         }
-    }()
+    }
 
     var body: some Scene {
         WindowGroup {
             ContentView()
         }
-        .modelContainer(sharedModelContainer)
+        .modelContainer(modelContainer)
+    }
+
+    /// True when the app is hosting unit tests or was launched by a UI test.
+    /// UI tests pass the `-ui-testing` launch argument.
+    private static var isRunningTests: Bool {
+        let process = ProcessInfo.processInfo
+        return process.arguments.contains("-ui-testing")
+            || process.environment["XCTestConfigurationFilePath"] != nil
     }
 }

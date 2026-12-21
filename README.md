@@ -13,10 +13,11 @@ A personal Apple TV app that keeps one household watchlist of movies and TV show
 | `docs/SECURITY.md` | Security requirements and the per-build checklist. |
 | `docs/API-NOTES.md` | Notes on the three web services. |
 | `Config/Secrets.example.xcconfig` | Template for the API keys. |
+| `Config/App.xcconfig` | The app target's base build configuration. Includes `Secrets.xcconfig` when it exists. |
 | `scripts/` | The secret scan and the script that installs it as the pre-commit hook. |
 | `PenciledIn.xcodeproj` | The Xcode project. |
 | `PenciledIn/` | The app target: views only. |
-| `PenciledInCore/` | The core Swift package, once created. |
+| `PenciledInCore/` | The core Swift package: models, services, view models, and their tests. |
 
 ## Setup
 

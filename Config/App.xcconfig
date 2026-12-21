@@ -1,0 +1,16 @@
+// Penciled In: base build configuration for the app target.
+//
+// This file is committed. It pulls in the three API keys from Secrets.xcconfig,
+// which is git-ignored and exists only on the owner's Mac. PenciledIn/Info.plist
+// then exposes them to the app as TMDBReadToken, OMDbAPIKey, and
+// StreamingAvailabilityKey.
+//
+// The include is optional ("#include?") so a fresh clone still builds. Without
+// Secrets.xcconfig the three values are empty and the app reports its keys as
+// missing instead of calling a web service.
+
+TMDB_READ_TOKEN =
+OMDB_API_KEY =
+STREAMING_AVAILABILITY_KEY =
+
+#include? "Secrets.xcconfig"

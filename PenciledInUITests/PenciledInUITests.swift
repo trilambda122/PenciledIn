@@ -13,18 +13,16 @@ struct PenciledInUITests {
     let app = XCUIApplication()
 
     init() {
-        // UI tests must launch the application that they test.
+        // Keep test data in memory and out of iCloud. See PenciledInApp.
+        app.launchArguments.append("-ui-testing")
         app.launch()
     }
 
-    @Test func example() {
-        // Use APIs like `#expect(...)` to check expected conditions.
-
-        // XCUIAutomation Documentation
-        // https://developer.apple.com/documentation/xcuiautomation
-
-        // Swift Testing Documentation
-        // https://developer.apple.com/documentation/testing
+    /// The app starts and stays running. A model the store cannot load would
+    /// stop it here.
+    @Test func appLaunches() {
+        #expect(app.staticTexts["Penciled In"].waitForExistence(timeout: 10))
+        #expect(app.state == .runningForeground)
     }
 
 }
