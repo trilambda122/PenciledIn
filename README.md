@@ -13,6 +13,7 @@ A personal Apple TV app that keeps one household watchlist of movies and TV show
 | `docs/SECURITY.md` | Security requirements and the per-build checklist. |
 | `docs/API-NOTES.md` | Notes on the three web services. |
 | `Config/Secrets.example.xcconfig` | Template for the API keys. |
+| `scripts/` | The secret scan and the script that installs it as the pre-commit hook. |
 | `PenciledIn.xcodeproj` | The Xcode project. |
 | `PenciledIn/` | The app target: views only. |
 | `PenciledInCore/` | The core Swift package, once created. |
@@ -20,6 +21,7 @@ A personal Apple TV app that keeps one household watchlist of movies and TV show
 ## Setup
 
 1. Copy `Config/Secrets.example.xcconfig` to `Config/Secrets.xcconfig` and fill in the three API keys.
-2. Open the Xcode project and run the app on the Apple TV simulator.
+2. Run `scripts/install-hooks.sh` once per clone. It installs the secret scan as the Git pre-commit hook.
+3. Open the Xcode project and run the app on the Apple TV simulator.
 
 `Config/Secrets.xcconfig` is git-ignored and must never be committed.
