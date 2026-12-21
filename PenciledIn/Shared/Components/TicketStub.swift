@@ -32,7 +32,9 @@ struct TicketStub: View {
             .font(size == .small ? .stubLabel : .stubLabelLarge)
             .foregroundStyle(kind == .primary ? Palette.graphite : Palette.textPrimary)
             .lineLimit(1)
-            .fixedSize()
+            // Keep to one line, but let a long name shorten with an ellipsis
+            // when the stub is given less room than it wants.
+            .fixedSize(horizontal: false, vertical: true)
             .padding(.leading, size == .small ? 14 : 18)
             .padding(.trailing, size == .small ? 12 : 16)
             .padding(.vertical, size == .small ? 5 : 6)

@@ -43,6 +43,7 @@ struct PosterCard: View {
             } else if let stub {
                 TicketStub(stub)
                     .padding(18)
+                    .frame(maxWidth: size.width, alignment: .leading)
             }
         }
         .frame(width: size.width, height: size.height)
