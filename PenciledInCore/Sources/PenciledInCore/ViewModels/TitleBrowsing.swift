@@ -76,11 +76,24 @@ extension TitleBrowsing {
 
     /// What VoiceOver says selecting a card will do.
     public func accessibilityHint(isOnList: Bool) -> String? {
-        isOnList ? nil : "Adds it to your watchlist."
+        isOnList ? "Opens its details." : "Adds it to your watchlist."
+    }
+
+    /// What selecting a card does. A title that can be added is added; one
+    /// already on the list has nothing to add, so its details open. A long
+    /// press opens the details of either.
+    public func selectionAction(isOnList: Bool) -> TitleSelectionAction {
+        isOnList ? .openDetail : .add
     }
 }
 
-/// The one way Discover and Search add a title.
+/// What selecting a card on Discover or Search does.
+public enum TitleSelectionAction: Equatable, Sendable {
+    case add
+    case openDetail
+}
+
+/// The one way Discover, Search and Detail add a title.
 @MainActor
 enum WatchlistAddition {
     static let failureMessage = "That title could not be added. Try again."

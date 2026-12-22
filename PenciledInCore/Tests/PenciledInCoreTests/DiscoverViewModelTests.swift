@@ -287,7 +287,10 @@ struct DiscoverViewModelTests {
             viewModel.accessibilityLabel(for: SampleTitles.undated, isOnList: true)
                 == "Untitled Project, TV show, on your list")
         #expect(viewModel.accessibilityHint(isOnList: false) == "Adds it to your watchlist.")
-        #expect(viewModel.accessibilityHint(isOnList: true) == nil)
+        #expect(viewModel.accessibilityHint(isOnList: true) == "Opens its details.")
+        // Selecting adds a title that can be added, and opens one that cannot.
+        #expect(viewModel.selectionAction(isOnList: false) == .add)
+        #expect(viewModel.selectionAction(isOnList: true) == .openDetail)
     }
 
     // MARK: Scores

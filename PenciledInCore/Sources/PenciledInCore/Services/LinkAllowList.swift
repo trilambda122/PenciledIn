@@ -14,6 +14,10 @@ public protocol LinkAllowList: Sendable {
     /// fails a check, the result has no title link and opens the app's home.
     func watchLink(serviceID: String, receivedLink: String?) -> WatchLink?
 
+    /// The links that play a trailer on YouTube, built from a video
+    /// identifier. `nil` when the identifier is not a plain YouTube one.
+    func trailerLink(youTubeKey: String) -> WatchLink?
+
     /// Whether a URL is one this allow-list could have made. The launcher
     /// asks this again immediately before opening anything.
     func permits(_ url: URL) -> Bool
@@ -74,6 +78,14 @@ public struct StandardLinkAllowList: LinkAllowList {
             homeLink: "tubitv://"),
     ]
 
+    /// YouTube, for trailers only. It is not a place to watch a title, so it
+    /// is not among `services`. Its home link needs the same confirmation on
+    /// a real Apple TV.
+    static let youTube = StreamingService(
+        id: "youtube", name: "YouTube", tmdbProviderIDs: [],
+        titlePaths: [:], homeLink: "youtube://")
+    private static let trailerPrefix = "https://www.youtube.com/watch?v="
+
     private let servicesByID: [String: StreamingService]
     private let homeLinks: Set<String>
 
@@ -103,9 +115,22 @@ public struct StandardLinkAllowList: LinkAllowList {
             homeURL: homeURL)
     }
 
+    public func trailerLink(youTubeKey: String) -> WatchLink? {
+        guard let key = ResponseSanitizer.youTubeKey(youTubeKey),
+            let titleURL = URL(string: Self.trailerPrefix + key),
+            let homeURL = URL(string: Self.youTube.homeLink)
+        else { return nil }
+        return WatchLink(service: Self.youTube, titleURL: titleURL, homeURL: homeURL)
+    }
+
     public func permits(_ url: URL) -> Bool {
         let text = url.absoluteString
-        if homeLinks.contains(text) { return true }
+        if homeLinks.contains(text) || text == Self.youTube.homeLink { return true }
+        if text.hasPrefix(Self.trailerPrefix) {
+            // A trailer link is that prefix and a plain video identifier.
+            return ResponseSanitizer.youTubeKey(String(text.dropFirst(Self.trailerPrefix.count)))
+                != nil
+        }
         // A title link is permitted only if checking it again, against some
         // known service, rebuilds exactly the same URL.
         return servicesByID.values.contains { Self.titleURL(from: text, on: $0) == url }

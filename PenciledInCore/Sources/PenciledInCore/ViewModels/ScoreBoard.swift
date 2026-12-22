@@ -45,4 +45,14 @@ public final class ScoreBoard {
             known[titleID] = scores
         }
     }
+
+    /// Fetches a title's scores at once, for the Detail screen, where the
+    /// viewer has chosen the title rather than passed over it.
+    public func loadNow(tmdbID: Int, mediaType: MediaType) async {
+        let titleID = "\(mediaType.rawValue)/\(tmdbID)"
+        guard known[titleID] == nil else { return }
+        if let scores = await source.scores(tmdbID: tmdbID, mediaType: mediaType) {
+            known[titleID] = scores
+        }
+    }
 }
