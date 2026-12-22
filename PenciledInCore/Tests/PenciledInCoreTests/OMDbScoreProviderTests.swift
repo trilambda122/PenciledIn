@@ -198,6 +198,20 @@ struct OMDbScoreProviderTests {
         #expect(result == Scores(rottenTomatoes: 83))
     }
 
+    @Test("An oversized ratings list is read only up to a fixed number of entries")
+    func oversizedRatingsList() async throws {
+        let filler = Array(repeating: ["Source": "Some Other Site", "Value": "1%"], count: 2_000)
+        let wanted = ["Source": "Rotten Tomatoes", "Value": "83%"]
+
+        // A score past the limit is not reached.
+        #expect(
+            try await scores(["Response": "True", "Ratings": filler + [wanted]]) == Scores.none)
+        // One inside it is still read.
+        #expect(
+            try await scores(["Response": "True", "Ratings": [wanted] + filler])
+                == Scores(rottenTomatoes: 83))
+    }
+
     @Test("A value in the wrong format or out of range is no score")
     func badValues() async throws {
         let result = try await scores([
