@@ -65,6 +65,10 @@
             try? store.setSubscribedProviderIDs([8, 1899])
         }
 
+        /// The newest sample title, as a screen would hand it to Detail.
+        static let matrixSummary = TitleSummary(
+            tmdbID: 603, mediaType: .movie, title: "The Matrix", releaseYear: 1999)
+
         /// The recent searches a test or preview starts with.
         static let recentSearches = ["matrix", "harbor"]
 
@@ -181,8 +185,57 @@
         func trendingThisWeek() async throws -> [TitleSummary] { prepared(Self.trending) }
         func nowPlaying() async throws -> [TitleSummary] { prepared(Self.nowPlaying) }
         func upcoming() async throws -> [TitleSummary] { prepared(Self.upcoming) }
+        /// Names for the sample watchlist's titles that are on no shelf.
+        private static let otherTitles: [String: (String, Int)] = [
+            "movie/9001": ("Northbound", 2024), "tv/9002": ("Ember Row", 2025),
+            "movie/9003": ("Second Summer", 2023),
+        ]
+
+        /// The Matrix in full; any other sample title with a few plain facts.
         func detail(tmdbID: Int, mediaType: MediaType) async throws -> TitleDetail {
-            throw TitleCatalogError.notFound
+            let titleID = "\(mediaType.rawValue)/\(tmdbID)"
+            let availability = Self.availabilityByTitleID[titleID] ?? .none
+            if titleID == Self.matrix.id {
+                return TitleDetail(
+                    summary: TitleSummary(
+                        tmdbID: 603, mediaType: .movie, title: "The Matrix",
+                        overview: "The Matrix tells the story of a computer hacker who joins a "
+                            + "group of underground insurgents fighting the vast and powerful "
+                            + "computers who now rule the earth.",
+                        posterPath: includePosters ? Self.matrix.posterPath : nil,
+                        backdropPath: includePosters ? "/bFrAd2tAgmuS81EOSrNobqZ0eks.jpg" : nil,
+                        releaseYear: 1999),
+                    genres: ["Action", "Science Fiction"],
+                    runtimeMinutes: 136,
+                    imdbID: "tt0133093",
+                    logoPath: includePosters ? "/iWxxHjuJ1vCLQcg3iiOMucvbrF1.png" : nil,
+                    cast: [
+                        CastMember(
+                            id: 6384, name: "Keanu Reeves",
+                            profilePath: includePosters ? "/8RZLOyYGsoRe9p44q3xin9QkMHv.jpg" : nil),
+                        CastMember(id: 2975, name: "Laurence Fishburne"),
+                        CastMember(id: 530, name: "Carrie-Anne Moss"),
+                        CastMember(id: 1331, name: "Hugo Weaving"),
+                    ],
+                    trailer: Trailer(name: "Trailer", youTubeKey: "vKQi3bBA1y8"),
+                    availability: WatchAvailability(
+                        subscription: [Self.max], rent: [Self.appleTV],
+                        buy: [Self.appleTV, WatchProvider(id: 10, name: "Amazon Video")]))
+            }
+            let everything = Self.trending + Self.nowPlaying + Self.upcoming
+            if let summary = prepared(everything.filter { $0.id == titleID }).first {
+                return TitleDetail(
+                    summary: summary, genres: ["Drama"],
+                    runtimeMinutes: mediaType == .movie ? 104 : nil,
+                    numberOfSeasons: mediaType == .tv ? 2 : nil, availability: availability)
+            }
+            guard let (title, year) = Self.otherTitles[titleID] else {
+                throw TitleCatalogError.notFound
+            }
+            return TitleDetail(
+                summary: TitleSummary(
+                    tmdbID: tmdbID, mediaType: mediaType, title: title, releaseYear: year),
+                genres: ["Drama"], availability: availability)
         }
     }
 

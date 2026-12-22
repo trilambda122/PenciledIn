@@ -25,7 +25,7 @@ extension AppUITests {
 
         /// The newest seeded title, which the grid lists first. See `SampleData`.
         private var newestPoster: XCUIElement { app.buttons["watchlist-poster-movie/603"] }
-        // Dialog buttons are looked up with `firstMatch`: tvOS lists each one
+        // Alert buttons are looked up with `firstMatch`: tvOS lists each one
         // twice, one nested in the other.
         private var countNote: XCUIElement { app.staticTexts["watchlist-count"] }
 
@@ -71,6 +71,20 @@ extension AppUITests {
         private func focusNewestPoster() throws {
             try #require(newestPoster.waitForExistence(timeout: 10))
             try #require(moveFocus(to: newestPoster, pressing: [.down, .left], limit: 3))
+        }
+
+        /// Selects the newest poster and waits for its Detail screen.
+        private func openNewestTitle() throws {
+            try focusNewestPoster()
+            remote.press(.select)
+            try #require(app.buttons["detail-watched"].waitForExistence(timeout: 5))
+        }
+
+        /// Leaves the Detail screen with the Menu button.
+        private func closeDetail() throws {
+            remote.press(.menu)
+            try #require(app.buttons["detail-watched"].waitForNonExistence(timeout: 5))
+            try #require(newestPoster.waitForExistence(timeout: 5))
         }
 
         /// Moves focus from the grid's top row up to the filter row, then along
@@ -135,13 +149,16 @@ extension AppUITests {
             try focusNewestPoster()
             #expect(newestPoster.label == "The Matrix, movie, unwatched")
 
-            remote.press(.select)
-            let markWatched = app.buttons["Mark Watched"].firstMatch
-            try #require(markWatched.waitForExistence(timeout: 5))
-            try #require(moveFocus(to: markWatched, pressing: [.up, .down]))
+            try openNewestTitle()
+            let toggle = app.buttons["detail-watched"]
+            #expect(toggle.label == "Mark Watched")
+            try #require(moveFocus(to: toggle, pressing: [.right, .left], limit: 4))
             remote.press(.select)
 
-            #expect(markWatched.waitForNonExistence(timeout: 5))
+            let unwatch = NSPredicate(
+                format: "identifier == %@ AND label == %@", "detail-watched", "Mark Unwatched")
+            #expect(app.buttons.matching(unwatch).firstMatch.waitForExistence(timeout: 5))
+            try closeDetail()
             #expect(newestPoster.label == "The Matrix, movie, watched")
 
             // The Watched filter now includes it.
@@ -156,12 +173,9 @@ extension AppUITests {
         @Test func removingATitle() throws {
             try launch()
             defer { app.terminate() }
-            try focusNewestPoster()
-
-            remote.press(.select)
-            let removeFromList = app.buttons["Remove from Watchlist"].firstMatch
-            try #require(removeFromList.waitForExistence(timeout: 5))
-            try #require(moveFocus(to: removeFromList, pressing: [.down, .up]))
+            try openNewestTitle()
+            let remove = app.buttons["detail-remove"]
+            try #require(moveFocus(to: remove, pressing: [.right, .left], limit: 4))
             remote.press(.select)
 
             // Removal asks first.
@@ -170,8 +184,40 @@ extension AppUITests {
             try #require(moveFocus(to: confirm, pressing: [.up, .down, .left, .right]))
             remote.press(.select)
 
+            // Detail closes, and the title is gone from the grid.
+            #expect(app.buttons["detail-remove"].waitForNonExistence(timeout: 5))
             #expect(newestPoster.waitForNonExistence(timeout: 5))
             expectCount("8 titles, newest first")
+        }
+
+        /// Details, scores and links come from the app's sample services.
+        @Test func selectingAPosterOpensItsDetails() throws {
+            try launch()
+            defer { app.terminate() }
+            try openNewestTitle()
+
+            #expect(app.descendants(matching: .any)["detail-title"].label == "The Matrix")
+            #expect(
+                app.staticTexts["detail-metadata"].label
+                    == "1999 · Movie · 2h 16m · Action, Science Fiction")
+            #expect(app.staticTexts["detail-note"].label.hasPrefix("penciled in "))
+            #expect(app.descendants(matching: .any)["IMDb score 8.7"].firstMatch.exists)
+            #expect(app.descendants(matching: .any)["Metacritic score 73"].firstMatch.exists)
+            #expect(app.staticTexts["Streaming data from JustWatch"].exists)
+            #expect(app.staticTexts["Keanu Reeves"].exists)
+            #expect(app.buttons["detail-trailer"].exists)
+
+            // The main button names the household's service and takes focus.
+            let watch = app.buttons["detail-watch"]
+            try #require(watch.waitForExistence(timeout: 5))
+            #expect(watch.label == "Watch on Max")
+            try #require(moveFocus(to: watch, pressing: [.left], limit: 4))
+
+            // A test run never leaves the app, so the viewer is told the
+            // streaming app could not be opened.
+            remote.press(.select)
+            let message = "Max could not be opened. Check that its app is installed."
+            #expect(app.staticTexts[message].firstMatch.waitForExistence(timeout: 5))
         }
     }
 }
@@ -250,6 +296,58 @@ extension AppUITests {
                 format: "label == %@", "Copper Season, movie, 2026, on your list")
             #expect(app.buttons.matching(added).firstMatch.waitForExistence(timeout: 5))
             try expectOnWatchlist("movie/9101")
+        }
+
+        @Test func openingDetailsFromDiscover() throws {
+            try launch()
+            defer { app.terminate() }
+            try showTab("Discover")
+
+            let card = app.buttons["discover-trending-movie/9101"]
+            try #require(card.waitForExistence(timeout: 10))
+            remote.press(.down)
+            try #require(moveFocus(to: card, pressing: [.left], limit: 8))
+
+            // A long press opens the details of a title that is not on the
+            // list, without adding it.
+            remote.press(.select, forDuration: 1.2)
+            let add = app.buttons["detail-add"]
+            try #require(add.waitForExistence(timeout: 5))
+            #expect(app.descendants(matching: .any)["detail-title"].label == "Copper Season")
+            #expect(!app.buttons["detail-remove"].exists)
+
+            // Adding it there swaps the button for the two that change it.
+            try #require(moveFocus(to: add, pressing: [.left, .right], limit: 3))
+            remote.press(.select)
+            #expect(app.buttons["detail-watched"].waitForExistence(timeout: 5))
+            #expect(app.buttons["detail-remove"].exists)
+
+            remote.press(.menu)
+            try #require(add.waitForNonExistence(timeout: 5))
+            let onList = NSPredicate(
+                format: "label == %@", "Copper Season, movie, 2026, on your list")
+            try #require(app.buttons.matching(onList).firstMatch.waitForExistence(timeout: 5))
+
+            // Selecting a title that is already on the list opens its details.
+            try #require(moveFocus(to: card, pressing: [.left, .right], limit: 2))
+            remote.press(.select)
+            try #require(app.buttons["detail-watched"].waitForExistence(timeout: 5))
+            remote.press(.menu)
+            try #require(app.buttons["detail-watched"].waitForNonExistence(timeout: 5))
+
+            // After a long press and back, an ordinary press still adds.
+            let next = app.buttons["discover-trending-tv/1396"]
+            try #require(moveFocus(to: next, pressing: [.right], limit: 2))
+            remote.press(.select, forDuration: 1.2)
+            try #require(add.waitForExistence(timeout: 5))
+            remote.press(.menu)
+            try #require(add.waitForNonExistence(timeout: 5))
+            #expect(next.label == "Breaking Bad, TV show, 2008, not on your list")
+            try #require(moveFocus(to: next, pressing: [.left, .right], limit: 2))
+            remote.press(.select)
+            let nextOnList = NSPredicate(
+                format: "label == %@", "Breaking Bad, TV show, 2008, on your list")
+            #expect(app.buttons.matching(nextOnList).firstMatch.waitForExistence(timeout: 5))
         }
 
         @Test func addingATitleFromSearch() throws {

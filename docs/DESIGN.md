@@ -77,7 +77,7 @@ Bebas Neue is all capitals; set heading text in uppercase. Use Caveat only for s
 
 **Watchlist** (`01-watchlist.png`). Heading with the handwritten count. Filters on the same row: All, Movies, TV Shows, Unwatched, Watched, My Services. Poster grid below. Each poster carries a ticket-stub label naming its main service. The focused poster shows its title and its scores beneath it. Selecting a poster opens Detail.
 
-**Discover** (`02-discover.png`). Three shelves: Trending this week, Now playing in theaters, Coming soon. The focused poster shows its scores and "press to add". A title already on the watchlist shows an "On your list" stub. Selecting adds the title; a long press opens Detail.
+**Discover** (`02-discover.png`). Three shelves: Trending this week, Now playing in theaters, Coming soon. The focused poster shows its scores and "press to add". A title already on the watchlist shows an "On your list" stub. Selecting adds the title; a long press opens Detail. Selecting a title that is already on the watchlist opens Detail, since there is nothing to add.
 
 **Search** (`03-search.png`). A search field with the dictation hint, the system keyboard, and a results grid. Recent searches appear below as dashed-outline chips. Result posters behave as in Discover.
 

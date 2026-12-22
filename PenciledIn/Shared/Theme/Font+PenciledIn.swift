@@ -38,6 +38,10 @@ extension Font {
     static let filterLabelSelected = Font.system(size: 26, weight: .semibold)
     static let focusedCaptionTitle = Font.system(size: 24, weight: .bold)
     static let metadata = Font.system(size: 24, weight: .regular)
+    /// The line under the Detail title.
+    static let detailMetadata = Font.system(size: 27, weight: .regular)
+    /// A data credit beside the data it credits.
+    static let credit = Font.system(size: 21, weight: .regular)
     static let scoreValue = Font.system(size: 38, weight: .heavy)
     static let stubLabel = Font.system(size: 19, weight: .bold)
     static let stubLabelLarge = Font.system(size: 26, weight: .semibold)

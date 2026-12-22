@@ -4,7 +4,8 @@ import SwiftUI
 /// A title from TMDB on a Discover shelf or in the Search results.
 ///
 /// Selecting it adds the title to the watchlist. A title already on the list
-/// carries an "On your list" stub. The focused card shows its scores, or what
+/// carries an "On your list" stub, and selecting it opens its details. A long
+/// press opens the details of either. The focused card shows its scores, or what
 /// it is until they arrive, and the handwritten "press to add" when it can be
 /// added.
 struct TitleCard: View {
@@ -17,6 +18,9 @@ struct TitleCard: View {
     let identifier: String
 
     @FocusState private var isFocused: Bool
+    @Environment(\.openDetail) private var openDetail
+    /// When a long press was last recognized on this card.
+    @State private var longPressedAt: Date?
 
     /// The height kept under every poster for the focused card's caption, so
     /// the layout does not shift as focus moves.
@@ -25,7 +29,17 @@ struct TitleCard: View {
     var body: some View {
         VStack(spacing: 22) {
             Button {
-                browser.add(title)
+                // Letting go after a long press also counts as a press. That
+                // one has already opened the details, so it is ignored. The
+                // time limit means a press can never be swallowed later on.
+                if let pressed = longPressedAt {
+                    longPressedAt = nil
+                    if Date.now.timeIntervalSince(pressed) < 5 { return }
+                }
+                switch browser.selectionAction(isOnList: isOnList) {
+                case .add: browser.add(title)
+                case .openDetail: openDetail(title)
+                }
             } label: {
                 PosterCard(
                     posterURL: TMDBImage.url(path: title.posterPath, size: .poster),
@@ -36,6 +50,15 @@ struct TitleCard: View {
             }
             .buttonStyle(.pencilFocus)
             .focused($isFocused)
+            .simultaneousGesture(
+                LongPressGesture(minimumDuration: 0.6).onEnded { _ in
+                    longPressedAt = .now
+                    openDetail(title)
+                }
+            )
+            .accessibilityAction(named: "Details") {
+                openDetail(title)
+            }
             .accessibilityLabel(browser.accessibilityLabel(for: title, isOnList: isOnList))
             .accessibilityValue(browser.spokenScores(for: title) ?? "")
             .accessibilityHint(browser.accessibilityHint(isOnList: isOnList) ?? "")

@@ -14,6 +14,8 @@ struct RootView: View {
     let dependencies: AppDependencies
 
     @State private var selection: AppTab
+    /// The title whose Detail screen is open, if one is.
+    @State private var detailTitle: TitleSummary?
 
     /// - Parameter tab: The tab shown first. Previews use it to show a screen
     ///   under the tab bar.
@@ -46,7 +48,30 @@ struct RootView: View {
                 Text("Settings")
             }
         }
+        .environment(\.openDetail, OpenDetailAction { detailTitle = $0 })
+        // Detail covers the tab bar, as in the mockup. Menu returns.
+        .fullScreenCover(item: $detailTitle) { title in
+            DetailScreen(viewModel: dependencies.makeDetailViewModel(for: title))
+        }
     }
+}
+
+/// Opens a title's Detail screen. Screens read it from the environment and
+/// call it; `RootView` presents the screen.
+struct OpenDetailAction {
+    private let action: (TitleSummary) -> Void
+
+    init(_ action: @escaping (TitleSummary) -> Void = { _ in }) {
+        self.action = action
+    }
+
+    func callAsFunction(_ title: TitleSummary) {
+        action(title)
+    }
+}
+
+extension EnvironmentValues {
+    @Entry var openDetail = OpenDetailAction()
 }
 
 /// Stands in for a screen that has not been built yet.

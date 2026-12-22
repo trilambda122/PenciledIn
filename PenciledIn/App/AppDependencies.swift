@@ -9,6 +9,7 @@ final class AppDependencies {
     let modelContainer: ModelContainer
     let store: SwiftDataWatchlistStore
     let catalog: any TitleCatalog
+    let scoreBoard: ScoreBoard
     let watchlistViewModel: WatchlistViewModel
     let discoverViewModel: DiscoverViewModel
     let searchViewModel: SearchViewModel
@@ -32,12 +33,25 @@ final class AppDependencies {
         self.store = SwiftDataWatchlistStore(modelContext: modelContainer.mainContext)
         // One board, so scores fetched on one screen are known on the others.
         let scoreBoard = ScoreBoard(source: scores)
+        self.scoreBoard = scoreBoard
         self.watchlistViewModel = WatchlistViewModel(
             store: store, catalog: catalog, scoreBoard: scoreBoard)
         self.discoverViewModel = DiscoverViewModel(
             store: store, catalog: catalog, scoreBoard: scoreBoard)
         self.searchViewModel = SearchViewModel(
             store: store, catalog: catalog, recents: recentSearches, scoreBoard: scoreBoard)
+    }
+
+    /// The view model for one title's Detail screen. Each opening gets its
+    /// own.
+    func makeDetailViewModel(for title: TitleSummary) -> DetailViewModel {
+        DetailViewModel(
+            title: title,
+            store: store,
+            catalog: catalog,
+            scoreBoard: scoreBoard,
+            streamingLinks: streamingLinks,
+            launcher: watchLinkLauncher)
     }
 
     /// The dependencies for this launch of the app.

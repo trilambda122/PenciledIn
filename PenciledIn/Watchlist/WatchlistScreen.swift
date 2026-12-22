@@ -15,8 +15,7 @@ struct WatchlistScreen: View {
     @Query private var serviceSelections: [ServiceSelection]
 
     @FocusState private var focusedTitleID: String?
-    @State private var selectedEntry: WatchlistEntry?
-    @State private var entryToRemove: WatchlistEntry?
+    @Environment(\.openDetail) private var openDetail
 
     /// Side margins, from `docs/DESIGN.md`.
     private static let sideMargin: CGFloat = 82
@@ -58,27 +57,6 @@ struct WatchlistScreen: View {
         }
         .task(id: serviceSelections.map(\.dateModified)) {
             viewModel.refreshSubscribedServices()
-        }
-        // Until the Detail screen exists, selecting a poster offers the two
-        // changes that screen will make.
-        .confirmationDialog(
-            selectedEntry?.title ?? "", item: $selectedEntry, titleVisibility: .visible
-        ) { entry in
-            Button(viewModel.watchedActionTitle(for: entry)) {
-                viewModel.toggleWatched(entry)
-            }
-            Button("Remove from Watchlist", role: .destructive) {
-                entryToRemove = entry
-            }
-            Button("Cancel", role: .cancel) {}
-        }
-        .alert("Remove from your watchlist?", item: $entryToRemove) { entry in
-            Button("Remove", role: .destructive) {
-                viewModel.remove(entry)
-            }
-            Button("Cancel", role: .cancel) {}
-        } message: { entry in
-            Text("\(entry.title) will be removed on every Apple TV.")
         }
         .alert(
             "Something went wrong",
@@ -127,7 +105,10 @@ struct WatchlistScreen: View {
 
         return VStack(spacing: 24) {
             Button {
-                selectedEntry = entry
+                openDetail(
+                    TitleSummary(
+                        tmdbID: entry.tmdbID, mediaType: entry.mediaType, title: entry.title,
+                        posterPath: entry.posterPath))
             } label: {
                 PosterCard(
                     posterURL: TMDBImage.url(path: entry.posterPath, size: .poster),
@@ -140,6 +121,7 @@ struct WatchlistScreen: View {
             .focused($focusedTitleID, equals: entry.titleID)
             .accessibilityLabel(viewModel.accessibilityLabel(for: entry))
             .accessibilityValue(viewModel.spokenScores(for: entry) ?? "")
+            .accessibilityHint("Opens its details.")
             .accessibilityIdentifier("watchlist-poster-\(entry.titleID)")
 
             // The focused poster shows its title beneath it. The space is

@@ -114,6 +114,8 @@ Known services, in `StandardLinkAllowList.services`:
 - Whether each app opens its `https` title link on Apple TV. Only Netflix, Prime Video, Apple TV, and Pluto TV title links have been seen in live responses; the hosts for the other six services are from general knowledge.
 - The API ids and TMDB provider numbers for services not seen in a live response (`disney`, `hbo`, `hulu`, `peacock`, `paramount`, `tubi`).
 
+- The Trailer button on the Detail screen. It opens `https://www.youtube.com/watch?v=<id>`, built by the allow-list from TMDB's checked video identifier, and falls back to `youtube://`. Neither has been tried on a device.
+
 Record the results in the build table in `docs/SECURITY.md`.
 
 ## Alternative for streaming links
