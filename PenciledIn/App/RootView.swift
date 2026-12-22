@@ -43,7 +43,7 @@ struct RootView: View {
                 Text("Search")
             }
             Tab(value: AppTab.settings) {
-                PlaceholderScreen(title: "Settings")
+                SettingsScreen(viewModel: dependencies.settingsViewModel)
             } label: {
                 Text("Settings")
             }
@@ -72,21 +72,4 @@ struct OpenDetailAction {
 
 extension EnvironmentValues {
     @Entry var openDetail = OpenDetailAction()
-}
-
-/// Stands in for a screen that has not been built yet.
-struct PlaceholderScreen: View {
-    let title: String
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 24) {
-            PencilHeading(title)
-            Text("This screen is not built yet.")
-                .font(.bodyText)
-                .foregroundStyle(Palette.textSecondary)
-        }
-        .padding(.horizontal, 82)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(Palette.background.ignoresSafeArea())
-    }
 }

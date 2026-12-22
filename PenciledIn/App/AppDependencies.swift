@@ -13,6 +13,10 @@ final class AppDependencies {
     let watchlistViewModel: WatchlistViewModel
     let discoverViewModel: DiscoverViewModel
     let searchViewModel: SearchViewModel
+    let settingsViewModel: SettingsViewModel
+    let syncStatus: SyncStatus
+    /// Kept alive for as long as the app runs. `nil` when nothing syncs.
+    private let syncObserver: CloudSyncObserver?
     /// Where a title can be watched, for the Detail screen's "Watch on" button.
     let streamingLinks: any StreamingLinkProvider
     /// Opens a title in a streaming app, through the link allow-list.
@@ -24,7 +28,9 @@ final class AppDependencies {
         recentSearches: any RecentSearchStore,
         scores: any TitleScoreSource,
         streamingLinks: any StreamingLinkProvider,
-        linkOpener: any LinkOpener
+        linkOpener: any LinkOpener,
+        cloudAccount: any CloudAccountChecker,
+        observesSync: Bool = false
     ) {
         self.modelContainer = modelContainer
         self.catalog = catalog
@@ -40,6 +46,13 @@ final class AppDependencies {
             store: store, catalog: catalog, scoreBoard: scoreBoard)
         self.searchViewModel = SearchViewModel(
             store: store, catalog: catalog, recents: recentSearches, scoreBoard: scoreBoard)
+        let syncStatus = SyncStatus(checker: cloudAccount)
+        self.syncStatus = syncStatus
+        self.syncObserver = observesSync ? CloudSyncObserver(recordingTo: syncStatus) : nil
+        self.settingsViewModel = SettingsViewModel(
+            store: store, syncStatus: syncStatus,
+            version: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString")
+                as? String)
     }
 
     /// The view model for one title's Detail screen. Each opening gets its
@@ -78,7 +91,9 @@ final class AppDependencies {
                     storage: FileScoreCacheStorage()),
                 // Kept for the session, so reopening a title costs no request.
                 streamingLinks: CachedStreamingLinkProvider(provider: services.streamingLinks),
-                linkOpener: SystemLinkOpener()
+                linkOpener: SystemLinkOpener(),
+                cloudAccount: CloudKitAccountChecker(),
+                observesSync: true
             )
         }
 
@@ -90,7 +105,9 @@ final class AppDependencies {
                 scores: SampleScoreSource(),
                 streamingLinks: SampleStreamingLinkProvider(),
                 // A test run never leaves the app.
-                linkOpener: NoLinkOpener()
+                linkOpener: NoLinkOpener(),
+                // A test run keeps its data out of iCloud, and says so.
+                cloudAccount: FixedCloudAccountChecker(.signedOut)
             )
             if arguments.contains(LaunchArgument.seedWatchlist) {
                 SampleData.seed(dependencies.modelContainer, includePosters: false)
@@ -103,7 +120,8 @@ final class AppDependencies {
                 recentSearches: InMemoryRecentSearchStore(),
                 scores: NoScoreSource(),
                 streamingLinks: UnconfiguredStreamingLinkProvider(),
-                linkOpener: NoLinkOpener()
+                linkOpener: NoLinkOpener(),
+                cloudAccount: FixedCloudAccountChecker(.signedOut)
             )
         #endif
     }

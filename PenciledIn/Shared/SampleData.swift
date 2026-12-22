@@ -90,7 +90,8 @@
                 recentSearches: InMemoryRecentSearchStore(recentSearches),
                 scores: SampleScoreSource(),
                 streamingLinks: SampleStreamingLinkProvider(),
-                linkOpener: NoLinkOpener())
+                linkOpener: NoLinkOpener(),
+                cloudAccount: FixedCloudAccountChecker(.available))
         }
     }
 

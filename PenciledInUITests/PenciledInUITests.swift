@@ -382,3 +382,135 @@ extension AppUITests {
         }
     }
 }
+
+/// Settings, driven with the remote.
+extension AppUITests {
+    @MainActor
+    @Suite
+    struct SettingsUITests {
+        let app = XCUIApplication()
+        let remote = XCUIRemote.shared
+
+        private func tab(_ name: String) -> XCUIElement { app.buttons[name].firstMatch }
+
+        /// Launches the app with the sample watchlist, whose household has
+        /// Netflix and HBO Max. Follow every call with
+        /// `defer { app.terminate() }`; see `WatchlistUITests.launch`.
+        private func launch() throws {
+            app.launchArguments += ["-ui-testing", "-seed-watchlist"]
+            app.launch()
+            try #require(app.staticTexts["Watchlist"].waitForExistence(timeout: 10))
+        }
+
+        @discardableResult
+        private func moveFocus(
+            to element: XCUIElement, pressing directions: [XCUIRemote.Button], limit: Int
+        ) -> Bool {
+            if element.hasFocus { return true }
+            for direction in directions {
+                for _ in 0..<limit {
+                    remote.press(direction)
+                    if element.hasFocus { return true }
+                }
+            }
+            return false
+        }
+
+        private func showTab(_ name: String) throws {
+            let names = ["Watchlist", "Discover", "Search", "Settings"]
+            var presses = 0
+            while !names.contains(where: { tab($0).hasFocus }) {
+                try #require(presses < 6, "Focus never reached the tab bar")
+                remote.press(.up)
+                presses += 1
+            }
+            try #require(moveFocus(to: tab(name), pressing: [.right, .left], limit: 3))
+        }
+
+        private func tile(_ id: String) -> XCUIElement { app.buttons["settings-service-\(id)"] }
+
+        /// Waits for a tile to read as subscribed or not.
+        private func expect(_ id: String, reads value: String) {
+            let match = NSPredicate(
+                format: "identifier == %@ AND value == %@", "settings-service-\(id)", value)
+            #expect(
+                app.buttons.matching(match).firstMatch.waitForExistence(timeout: 5),
+                "\(id) reads \"\(tile(id).value as? String ?? "nothing")\"")
+        }
+
+        @Test func settingsShowsServicesSyncCreditsAndVersion() throws {
+            try launch()
+            defer { app.terminate() }
+            try showTab("Settings")
+            try #require(tile("netflix").waitForExistence(timeout: 10))
+
+            #expect(
+                app.buttons.matching(
+                    NSPredicate(format: "identifier BEGINSWITH %@", "settings-service-")
+                ).count == 8)
+            expect("netflix", reads: "Subscribed")
+            expect("hbo", reads: "Subscribed")
+            expect("hulu", reads: "Not selected")
+            #expect(tile("hbo").label == "HBO Max")
+
+            // The required credits, word for word.
+            for credit in [
+                "This product uses the TMDB API but is not endorsed or certified by TMDB.",
+                "Streaming availability is provided by JustWatch.",
+                "Ratings are provided by OMDb.",
+            ] {
+                #expect(app.staticTexts[credit].exists, "Missing credit: \(credit)")
+            }
+
+            let anything = app.descendants(matching: .any)
+            #expect(anything["settings-sync-Titles on your list"].label == "Titles on your list: 9")
+            // A test run keeps its data out of iCloud, and says so.
+            #expect(anything["settings-sync-iCloud"].label == "iCloud: Signed out")
+            #expect(anything["settings-version"].label.contains("Version 1"))
+
+            // The layout reaches both side margins.
+            let screen = app.windows.firstMatch.frame.width
+            // A tile's frame includes room for its focus outline; the version
+            // row sits 32 inside its card.
+            #expect(abs(tile("netflix").frame.midX - (82 + 122) * screen / 1920) < 4)
+            #expect(abs(anything["settings-version"].frame.maxX - (1838 - 32) * screen / 1920) < 4)
+        }
+
+        @Test func choosingAServiceChangesTheMyServicesFilter() throws {
+            try launch()
+            defer { app.terminate() }
+            try showTab("Settings")
+            try #require(tile("hulu").waitForExistence(timeout: 10))
+
+            // Hulu streams two of the sample titles that Netflix and HBO Max
+            // do not.
+            remote.press(.down)
+            try #require(moveFocus(to: tile("hulu"), pressing: [.right, .left], limit: 4))
+            remote.press(.select)
+            expect("hulu", reads: "Subscribed")
+
+            // Choosing it again takes it away, and once more puts it back.
+            remote.press(.select)
+            expect("hulu", reads: "Not selected")
+            remote.press(.select)
+            expect("hulu", reads: "Subscribed")
+
+            try showTab("Watchlist")
+            let harborLights = app.buttons["watchlist-poster-tv/9004"]
+            try #require(harborLights.waitForExistence(timeout: 10))
+            // Down from the tab bar lands on the filter row or, failing
+            // that, on the grid just beneath it.
+            let filter = app.buttons["watchlist-filter-myServices"]
+            remote.press(.down)
+            if !moveFocus(to: filter, pressing: [.right, .left], limit: 6) {
+                remote.press(.up)
+                try #require(moveFocus(to: filter, pressing: [.right, .left], limit: 6))
+            }
+            remote.press(.select)
+
+            // Harbor Lights is on Hulu only; Northbound is on nothing.
+            #expect(app.buttons["watchlist-poster-movie/9001"].waitForNonExistence(timeout: 5))
+            #expect(harborLights.exists)
+        }
+    }
+}

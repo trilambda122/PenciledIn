@@ -83,7 +83,7 @@ Bebas Neue is all capitals; set heading text in uppercase. Use Caveat only for s
 
 **Detail** (`04-detail.png`). The title as TMDB logo art when available, otherwise in Bebas Neue. A metadata line, the "penciled in" date note, three score stubs (IMDb, Rotten Tomatoes, Metacritic), the synopsis, and a row of buttons: "Watch on [service]" as the primary button, then Mark Watched, Trailer, and Remove. Below that, where to watch grouped by subscription and by rent or buy, the JustWatch credit, and the cast. Omit any score the service does not return; do not show an empty stub.
 
-**Settings** (`05-settings.png`). A grid of service tiles to mark as subscribed, a sync status card, the data credits card, and the version.
+**Settings** (`05-settings.png`). A grid of service tiles to mark as subscribed, a sync status card, the data credits card, and the version. Two services have been renamed since the mockup was drawn, and the app uses the current names: Max is HBO Max, and Apple TV+ is Apple TV.
 
 Required credit wording:
 

@@ -30,6 +30,7 @@ Status: implemented as `TMDBTitleCatalog` and confirmed against the live service
 - `/movie/now_playing` and `/movie/upcoming` are requested with `region=US`. Their items carry no `media_type`.
 - The `link` inside `watch/providers` is a web page, not a streaming link. It is never read.
 - Some logos are SVG files, which the interface cannot draw. The first PNG is used.
+- The "my services" selection stores TMDB watch-provider numbers. Each service tile in Settings covers that service's own plans, confirmed against `/watch/providers/movie` and `/watch/providers/tv` for the US on 2026-12-21: Netflix 8, 175, 1796; HBO Max 1899; Hulu 15; Disney+ 337; Prime Video 9, 2100; Apple TV 350; Peacock 386, 387; Paramount+ 2303, 2616 (and the retired 531). The same service resold as a channel inside another app has its own number and is left out. TMDB renames and renumbers providers from time to time; check this list again if the My Services filter starts missing titles.
 
 Notes:
 
