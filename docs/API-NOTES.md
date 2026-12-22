@@ -100,7 +100,7 @@ Known services, in `StandardLinkAllowList.services`:
 | Netflix | `netflix` | `www.netflix.com` | `nflx://` |
 | Prime Video | `prime` | `www.amazon.com`, `www.primevideo.com` | `aiv://` |
 | Disney+ | `disney` | `www.disneyplus.com` | `disneyplus://` |
-| Max | `hbo` | `play.max.com`, `play.hbomax.com` | `hbomax://` |
+| HBO Max | `hbo` | `play.max.com`, `play.hbomax.com` | `hbomax://` |
 | Hulu | `hulu` | `www.hulu.com` | `hulu://` |
 | Apple TV | `apple` | `tv.apple.com` | `https://tv.apple.com/` |
 | Peacock | `peacock` | `www.peacocktv.com` | `peacock://` |
@@ -112,7 +112,7 @@ Known services, in `StandardLinkAllowList.services`:
 
 - The app home links are the apps' commonly reported URL schemes. None is documented by its service and none has been tried on a device. A wrong one fails safely: the viewer is told the app could not be opened.
 - Whether each app opens its `https` title link on Apple TV. Only Netflix, Prime Video, Apple TV, and Pluto TV title links have been seen in live responses; the hosts for the other six services are from general knowledge.
-- The API ids and TMDB provider numbers for services not seen in a live response (`disney`, `hbo`, `hulu`, `peacock`, `paramount`, `tubi`).
+- The API ids for services not seen in a live response (`disney`, `hbo`, `hulu`, `peacock`, `paramount`, `tubi`). The TMDB provider numbers were confirmed against `/watch/providers` for the US on 2026-12-21.
 
 - The Trailer button on the Detail screen. It opens `https://www.youtube.com/watch?v=<id>`, built by the allow-list from TMDB's checked video identifier, and falls back to `youtube://`. Neither has been tried on a device.
 

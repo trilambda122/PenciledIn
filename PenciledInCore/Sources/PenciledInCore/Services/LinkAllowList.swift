@@ -31,13 +31,19 @@ public struct StandardLinkAllowList: LinkAllowList {
 
     /// The known services. The home links are the apps' own URL schemes and
     /// must be confirmed on a real Apple TV: see `docs/API-NOTES.md`.
+    ///
+    /// Each service's TMDB provider numbers cover its own plans, such as
+    /// Netflix and Netflix Standard with Ads, and were confirmed against
+    /// TMDB's United States provider list on 2026-12-21. They leave out the
+    /// same service resold as a channel inside another app, and stores that
+    /// rent and sell.
     public static let services: [StreamingService] = [
         StreamingService(
-            id: "netflix", name: "Netflix", tmdbProviderIDs: [8, 1796],
+            id: "netflix", name: "Netflix", tmdbProviderIDs: [8, 175, 1796],
             titlePaths: ["www.netflix.com": ["/title/", "/watch/"]],
             homeLink: "nflx://"),
         StreamingService(
-            id: "prime", name: "Prime Video", tmdbProviderIDs: [9, 10, 2100],
+            id: "prime", name: "Prime Video", tmdbProviderIDs: [9, 2100],
             titlePaths: [
                 // amazon.com is a shop; only its video pages are allowed.
                 "www.amazon.com": ["/gp/video/"],
@@ -49,7 +55,7 @@ public struct StandardLinkAllowList: LinkAllowList {
             titlePaths: ["www.disneyplus.com": []],
             homeLink: "disneyplus://"),
         StreamingService(
-            id: "hbo", name: "Max", tmdbProviderIDs: [1899, 384],
+            id: "hbo", name: "HBO Max", tmdbProviderIDs: [1899],
             titlePaths: ["play.max.com": [], "play.hbomax.com": []],
             homeLink: "hbomax://"),
         StreamingService(
@@ -57,7 +63,7 @@ public struct StandardLinkAllowList: LinkAllowList {
             titlePaths: ["www.hulu.com": []],
             homeLink: "hulu://"),
         StreamingService(
-            id: "apple", name: "Apple TV", tmdbProviderIDs: [350, 2],
+            id: "apple", name: "Apple TV", tmdbProviderIDs: [350],
             titlePaths: ["tv.apple.com": []],
             homeLink: "https://tv.apple.com/"),
         StreamingService(
@@ -65,7 +71,7 @@ public struct StandardLinkAllowList: LinkAllowList {
             titlePaths: ["www.peacocktv.com": []],
             homeLink: "peacock://"),
         StreamingService(
-            id: "paramount", name: "Paramount+", tmdbProviderIDs: [531, 2303],
+            id: "paramount", name: "Paramount+", tmdbProviderIDs: [531, 2303, 2616],
             titlePaths: ["www.paramountplus.com": []],
             homeLink: "pplus://"),
         StreamingService(
@@ -77,6 +83,12 @@ public struct StandardLinkAllowList: LinkAllowList {
             titlePaths: ["tubitv.com": []],
             homeLink: "tubitv://"),
     ]
+
+    /// The services a household subscribes to, in the order Settings shows
+    /// them. Pluto TV and Tubi are free, so there is nothing to choose.
+    public static let subscriptionServices: [StreamingService] =
+        ["netflix", "hbo", "hulu", "disney", "prime", "apple", "peacock", "paramount"]
+        .compactMap { id in services.first { $0.id == id } }
 
     /// YouTube, for trailers only. It is not a place to watch a title, so it
     /// is not among `services`. Its home link needs the same confirmation on

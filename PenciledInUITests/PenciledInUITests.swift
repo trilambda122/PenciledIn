@@ -210,13 +210,13 @@ extension AppUITests {
             // The main button names the household's service and takes focus.
             let watch = app.buttons["detail-watch"]
             try #require(watch.waitForExistence(timeout: 5))
-            #expect(watch.label == "Watch on Max")
+            #expect(watch.label == "Watch on HBO Max")
             try #require(moveFocus(to: watch, pressing: [.left], limit: 4))
 
             // A test run never leaves the app, so the viewer is told the
             // streaming app could not be opened.
             remote.press(.select)
-            let message = "Max could not be opened. Check that its app is installed."
+            let message = "HBO Max could not be opened. Check that its app is installed."
             #expect(app.staticTexts[message].firstMatch.waitForExistence(timeout: 5))
         }
     }

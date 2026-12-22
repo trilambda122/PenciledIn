@@ -396,7 +396,7 @@ struct DetailViewModelTests {
         try fixture.store.setSubscribedProviderIDs([1899])
         let viewModel = makeViewModel(links: try matrixLinks())
         await viewModel.load()
-        #expect(viewModel.watchButtonTitle == "Watch on Max")
+        #expect(viewModel.watchButtonTitle == "Watch on HBO Max")
     }
 
     @Test("With none of their services, the main button names the first included one")
