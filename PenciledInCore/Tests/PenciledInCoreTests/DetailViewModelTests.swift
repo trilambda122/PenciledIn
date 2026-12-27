@@ -465,7 +465,18 @@ struct DetailViewModelTests {
         #expect(viewModel.hasTrailer)
         await viewModel.playTrailer()
         #expect(
-            opener.opened.map(\.absoluteString) == ["https://www.youtube.com/watch?v=vKQi3bBA1y8"])
+            opener.opened.map(\.absoluteString) == ["youtube://watch/vKQi3bBA1y8"])
+    }
+
+    @Test("When YouTube cannot play the trailer, the app is opened")
+    func trailerFallsBack() async {
+        let opener = FakeLinkOpener { $0.absoluteString == "youtube://" }
+        let viewModel = makeViewModel(opener: opener)
+        await viewModel.load()
+        await viewModel.playTrailer()
+        #expect(
+            opener.opened.map(\.absoluteString) == ["youtube://watch/vKQi3bBA1y8", "youtube://"])
+        #expect(viewModel.errorMessage == nil)
     }
 
     @Test("A title with no trailer has no trailer button, and playing does nothing")
@@ -485,7 +496,8 @@ struct TrailerLinkTests {
     @Test("A trailer link is built from a plain video identifier")
     func built() throws {
         let link = try #require(allowList.trailerLink(youTubeKey: "vKQi3bBA1y8"))
-        #expect(link.titleURL?.absoluteString == "https://www.youtube.com/watch?v=vKQi3bBA1y8")
+        // The form the YouTube app plays on Apple TV.
+        #expect(link.titleURL?.absoluteString == "youtube://watch/vKQi3bBA1y8")
         #expect(link.homeURL.absoluteString == "youtube://")
         #expect(link.service.name == "YouTube")
         #expect(allowList.permits(try #require(link.titleURL)))
@@ -509,6 +521,10 @@ struct TrailerLinkTests {
             "https://www.youtube.com/redirect?q=https://evil.example/",
             "https://www.youtube.com/", "https://youtube.com/watch?v=vKQi3bBA1y8",
             "http://www.youtube.com/watch?v=vKQi3bBA1y8", "youtube://evil",
+            // The web form is no longer made, so it is no longer permitted.
+            "https://www.youtube.com/watch?v=vKQi3bBA1y8",
+            "youtube://watch/vKQi3bBA1y8/extra", "youtube://watch/vKQi3bBA1y8?list=evil",
+            "youtube://watch/", "youtube://watch/abc", "youtube://search/vKQi3bBA1y8",
             "https://www.youtube.com.evil.example/watch?v=vKQi3bBA1y8",
         ])
     func notPermitted(text: String) throws {

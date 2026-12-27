@@ -119,7 +119,21 @@ Known services, in `StandardLinkAllowList.services`:
 - Whether each app opens its `https` title link on Apple TV. Only Netflix, Prime Video, Apple TV, and Pluto TV title links have been seen in live responses; the hosts for the other six services are from general knowledge.
 - The API ids for services not seen in a live response (`disney`, `hbo`, `hulu`, `peacock`, `paramount`, `tubi`). The TMDB provider numbers were confirmed against `/watch/providers` for the US on 2026-12-21.
 
-- The Trailer button on the Detail screen. It opens `https://www.youtube.com/watch?v=<id>`, built by the allow-list from TMDB's checked video identifier, and falls back to `youtube://`. Neither has been tried on a device.
+- The link forms for services other than YouTube and Netflix, which were tried as described below.
+
+Link forms tried on a real Apple TV on 2026-12-27, by sending each to the app with `scripts/try-links.sh` (Netflix 3.26.0, YouTube 4.54.01):
+
+| Link | Result |
+| --- | --- |
+| `youtube://watch/<id>` | Played the video. **This is the form the Trailer button uses.** |
+| `https://www.youtube.com/watch?v=<id>` | Played the video when handed straight to the app, but from Penciled In v1.0-b1 it opened YouTube without the video. Not used. |
+| `youtube://watch?v=<id>`, `https://youtu.be/<id>` | Opened YouTube without the video. |
+| `youtube://www.youtube.com/watch?v=<id>` | Opened nothing. |
+| `https://www.netflix.com/title/<id>`, `https://www.netflix.com/watch/<id>`, `nflx://www.netflix.com/watch/<id>`, `nflx://title/<id>` | Opened Netflix at its home screen. |
+| `nflx://www.netflix.com/title/<id>` | Opened nothing. |
+
+- The Trailer button opens `youtube://watch/<id>`, built by the allow-list from TMDB's checked video identifier, and falls back to `youtube://`. The allow-list permits no other YouTube address. Still to confirm from an installed build.
+- No Netflix form opens a title, so Netflix stays marked `opensTitleLinks: false` and its button reads "Go to Netflix".
 
 Record the results in the build table in `docs/SECURITY.md`.
 

@@ -43,7 +43,8 @@ public struct StandardLinkAllowList: LinkAllowList {
             titlePaths: ["www.netflix.com": ["/title/", "/watch/"]],
             homeLink: "nflx://",
             // Seen on a real Apple TV with v1.0-b1: a title link opens
-            // Netflix at its home screen, not at the title.
+            // Netflix at its home screen, not at the title. Five link forms
+            // were tried on 2026-12-27 and none opened a title.
             opensTitleLinks: false),
         StreamingService(
             id: "prime", name: "Prime Video", tmdbProviderIDs: [9, 2100],
@@ -94,12 +95,15 @@ public struct StandardLinkAllowList: LinkAllowList {
         .compactMap { id in services.first { $0.id == id } }
 
     /// YouTube, for trailers only. It is not a place to watch a title, so it
-    /// is not among `services`. Its home link needs the same confirmation on
-    /// a real Apple TV.
+    /// is not among `services`.
     static let youTube = StreamingService(
         id: "youtube", name: "YouTube", tmdbProviderIDs: [],
         titlePaths: [:], homeLink: "youtube://")
-    private static let trailerPrefix = "https://www.youtube.com/watch?v="
+    /// The form the YouTube app plays on Apple TV, found by trying each
+    /// candidate on a real one on 2026-12-27: see `docs/API-NOTES.md`. The
+    /// web address `https://www.youtube.com/watch?v=` opened the app without
+    /// the video when the system was asked to open it, so it is not used.
+    private static let trailerPrefix = "youtube://watch/"
 
     private let servicesByID: [String: StreamingService]
     private let homeLinks: Set<String>
