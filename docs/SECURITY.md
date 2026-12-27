@@ -59,7 +59,8 @@ Record each installed build here.
 
 | Date | Version and build | Git tag | Checklist passed | Sync checked on two Apple TVs | Streaming links checked | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| | | | | | | |
+| 2026-12-21 | 1.0 (1) | `v1.0-b1` | Not recorded at the time | Not recorded | Checked in use: HBO Max and Apple TV opened at the title; Netflix opened at its home; the Trailer button opened YouTube without the video | Row added on 2026-12-27 from the tag and from user testing notes. |
+| 2026-12-27 | 1.1 (1) | `v1.1-b1` | Yes, every item, on the tagged commit | Not rechecked; the data model is unchanged since `v1.0-b1` | Trailer plays the video (`youtube://watch/<id>`), confirmed on the "Gym" Apple TV with this code before the version number was raised. Netflix opens at its home under the "Go to Netflix" label; five link forms were tried and none opens a title (`docs/API-NOTES.md`). | Adds the "Go to" label, the "Popular on streaming" shelf and the Discover service filter. Secret scan clean on the index and 29 commits. Analyzer reports nothing. 381 core, 17 app and 13 UI tests pass on the tvOS 27.3 simulator. The only build message is the App Intents metadata tool noting the app has no App Intents. |
 
 ## Known limit of the personal build
 
