@@ -86,6 +86,154 @@ struct DiscoverViewModelTests {
             viewModel.content(for: .trending) == .loaded([SampleTitles.matrix, SampleTitles.tv603]))
     }
 
+    // MARK: Filter
+
+    private var netflix: StreamingService {
+        get throws { try #require(StandardLinkAllowList().service(id: "netflix")) }
+    }
+
+    @Test("The filters are All, My Services, then the subscription services")
+    func filterChoices() {
+        #expect(
+            DiscoverFilter.choices.map(\.title) == [
+                "All", "My Services", "Netflix", "HBO Max", "Hulu", "Disney+", "Prime Video",
+                "Apple TV", "Peacock", "Paramount+",
+            ])
+        #expect(Set(DiscoverFilter.choices.map(\.id)).count == DiscoverFilter.choices.count)
+        #expect(
+            DiscoverFilter.choices.prefix(3).map(\.id) == ["all", "myServices", "service-netflix"])
+    }
+
+    @Test("Discover starts on All, with every shelf")
+    func startsOnAll() {
+        let viewModel = viewModel(FakeBrowseCatalog())
+        #expect(viewModel.filter == .all)
+        #expect(viewModel.visibleShelves == DiscoverShelf.allCases)
+        #expect(viewModel.title(for: .popularOnStreaming) == "Popular on streaming")
+    }
+
+    @Test("A service filter leaves only the popular shelf, narrowed to that service")
+    func serviceFilter() async throws {
+        let catalog = loadedCatalog()
+        await catalog.setShelf(.popular([8, 175, 1796]), to: [SampleTitles.breakingBad])
+        let viewModel = viewModel(catalog)
+        viewModel.filter = .service(try netflix)
+        await viewModel.load()
+
+        #expect(viewModel.visibleShelves == [.popularOnStreaming])
+        #expect(viewModel.title(for: .popularOnStreaming) == "Popular on Netflix")
+        #expect(viewModel.content(for: .popularOnStreaming) == .loaded([SampleTitles.breakingBad]))
+        // Every one of the service's plans is asked for, and no other shelf.
+        #expect(await catalog.calls == [.popular([8, 175, 1796])])
+    }
+
+    @Test("My Services narrows the popular shelf to the household's services")
+    func myServicesFilter() async throws {
+        try fixture.store.setSubscribedProviderIDs([15, 1899])
+        let catalog = loadedCatalog()
+        await catalog.setShelf(.popular([15, 1899]), to: [SampleTitles.matrix])
+        let viewModel = viewModel(catalog)
+        viewModel.filter = .myServices
+        await viewModel.load()
+
+        #expect(viewModel.visibleShelves == [.popularOnStreaming])
+        #expect(viewModel.title(for: .popularOnStreaming) == "Popular on my services")
+        #expect(viewModel.content(for: .popularOnStreaming) == .loaded([SampleTitles.matrix]))
+        #expect(await catalog.calls == [.popular([15, 1899])])
+    }
+
+    @Test("My Services with no services chosen asks for nothing and says what to do")
+    func myServicesWithNoneChosen() async {
+        let catalog = loadedCatalog()
+        let viewModel = viewModel(catalog)
+        viewModel.filter = .myServices
+        await viewModel.load()
+
+        #expect(viewModel.content(for: .popularOnStreaming) == .empty)
+        #expect(
+            viewModel.emptyMessage(for: .popularOnStreaming)
+                == "Pick the services you subscribe to in Settings.")
+        // It does not fall back to every service.
+        #expect(await catalog.calls.isEmpty)
+    }
+
+    @Test("A change to the household's services is picked up on the next load")
+    func servicesChange() async throws {
+        let catalog = loadedCatalog()
+        await catalog.setShelf(.popular([337]), to: [SampleTitles.undated])
+        let viewModel = viewModel(catalog)
+        viewModel.filter = .myServices
+        await viewModel.load()
+        #expect(viewModel.content(for: .popularOnStreaming) == .empty)
+
+        try fixture.store.setSubscribedProviderIDs([337])
+        await viewModel.load()
+
+        #expect(viewModel.content(for: .popularOnStreaming) == .loaded([SampleTitles.undated]))
+    }
+
+    @Test("A newly selected filter shows placeholders until its titles arrive")
+    func filterStartsLoading() async throws {
+        let catalog = loadedCatalog()
+        let viewModel = viewModel(catalog)
+        await viewModel.load()
+
+        viewModel.filter = .service(try netflix)
+
+        // Not the titles of the filter before it.
+        #expect(viewModel.content(for: .popularOnStreaming) == .loading)
+    }
+
+    @Test("Going back to a filter within the hour does not fetch again")
+    func filtersAreKept() async throws {
+        let catalog = loadedCatalog()
+        let viewModel = viewModel(catalog)
+        await viewModel.load()
+        viewModel.filter = .service(try netflix)
+        await viewModel.load()
+        viewModel.filter = .all
+        await viewModel.load()
+        viewModel.filter = .service(try netflix)
+        await viewModel.load()
+
+        #expect(await catalog.calls.count == 5)
+        #expect(await catalog.count(of: .popular([8, 175, 1796])) == 1)
+        #expect(
+            viewModel.content(for: .popularOnStreaming)
+                == .loaded([SampleTitles.breakingBad, SampleTitles.reloaded]))
+    }
+
+    @Test("A filtered shelf that fails offers a retry, and the retry asks for that service")
+    func filteredShelfFails() async throws {
+        let catalog = loadedCatalog()
+        await catalog.fail(.popular([8, 175, 1796]))
+        let viewModel = viewModel(catalog)
+        viewModel.filter = .service(try netflix)
+        await viewModel.load()
+        #expect(viewModel.content(for: .popularOnStreaming) == .failed)
+
+        await catalog.stopFailing(.popular([8, 175, 1796]))
+        await viewModel.retry(.popularOnStreaming)
+
+        #expect(
+            viewModel.content(for: .popularOnStreaming)
+                == .loaded([SampleTitles.breakingBad, SampleTitles.reloaded]))
+        #expect(await catalog.count(of: .popular([8, 175, 1796])) == 2)
+    }
+
+    @Test("A service with nothing popular says so")
+    func filteredShelfEmpty() async throws {
+        let catalog = loadedCatalog()
+        await catalog.setShelf(.popular([8, 175, 1796]), to: [])
+        let viewModel = viewModel(catalog)
+        viewModel.filter = .service(try netflix)
+        await viewModel.load()
+
+        #expect(viewModel.content(for: .popularOnStreaming) == .empty)
+        #expect(
+            viewModel.emptyMessage(for: .popularOnStreaming) == "Nothing to show here right now.")
+    }
+
     // MARK: Failure
 
     @Test("One failed shelf does not hold up the others")

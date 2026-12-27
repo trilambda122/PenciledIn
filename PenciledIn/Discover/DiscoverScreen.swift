@@ -2,8 +2,10 @@ import PenciledInCore
 import SwiftData
 import SwiftUI
 
-/// Discover: shelves of titles from TMDB. Selecting a poster adds it to
-/// the watchlist.
+/// Discover: shelves of titles from TMDB, under a row of streaming service
+/// filters. Selecting a poster adds it to the watchlist.
+///
+/// The view model decides which shelves a filter leaves on screen.
 ///
 /// The watchlist entries come from a SwiftData query, so a title added here,
 /// or on another Apple TV, is marked "On your list" as soon as it is saved.
@@ -11,6 +13,7 @@ struct DiscoverScreen: View {
     let viewModel: DiscoverViewModel
 
     @Query private var entries: [WatchlistEntry]
+    @Query private var serviceSelections: [ServiceSelection]
 
     /// Side margins and poster spacing, from `docs/DESIGN.md` and the mockup.
     private static let sideMargin: CGFloat = 82
@@ -23,9 +26,12 @@ struct DiscoverScreen: View {
             // The caption space under each shelf already separates it from
             // the next heading.
             VStack(alignment: .leading, spacing: -8) {
-                ForEach(DiscoverShelf.allCases) { shelf in
+                DiscoverFilterBar(viewModel: viewModel, sideMargin: Self.sideMargin)
+                    .padding(.bottom, 26)
+                ForEach(viewModel.visibleShelves) { shelf in
                     VStack(alignment: .leading, spacing: 14) {
-                        PencilHeading(shelf.title, level: .shelf)
+                        PencilHeading(viewModel.title(for: shelf), level: .shelf)
+                            .accessibilityIdentifier("discover-\(shelf.rawValue)-heading")
                             .padding(.leading, Self.sideMargin)
                         content(of: shelf, onList: onList)
                     }
@@ -39,10 +45,21 @@ struct DiscoverScreen: View {
         .scrollClipDisabled()
         .ignoresSafeArea(edges: .horizontal)
         .background(Palette.background.ignoresSafeArea())
-        .task {
+        // Runs when the screen appears, when another filter is selected, and
+        // when the household's services change, here or on another Apple TV.
+        .task(
+            id: Refresh(
+                filterID: viewModel.filter.id, services: serviceSelections.map(\.dateModified))
+        ) {
             await viewModel.load()
         }
         .addErrorAlert(for: viewModel)
+    }
+
+    /// What makes the shelves load again.
+    private struct Refresh: Equatable {
+        let filterID: String
+        let services: [Date]
     }
 
     @ViewBuilder
@@ -71,7 +88,7 @@ struct DiscoverScreen: View {
             // Up and down move between shelves from any poster.
             .focusSection()
         case .empty:
-            Text(DiscoverViewModel.emptyMessage)
+            Text(viewModel.emptyMessage(for: shelf))
                 .font(.bodyText)
                 .foregroundStyle(Palette.textSecondary)
                 .padding(.leading, Self.sideMargin)
@@ -85,6 +102,36 @@ struct DiscoverScreen: View {
             .padding(.bottom, 30)
             .accessibilityIdentifier("discover-\(shelf.rawValue)-failed")
         }
+    }
+}
+
+/// The filters across the top of Discover: All, My Services, then one per
+/// streaming service. The selected one is circled by hand.
+struct DiscoverFilterBar: View {
+    let viewModel: DiscoverViewModel
+    let sideMargin: CGFloat
+
+    var body: some View {
+        // The row scrolls, so it still works if services are added or the
+        // text is larger than the screen is wide.
+        ScrollView(.horizontal) {
+            HStack(spacing: 10) {
+                ForEach(DiscoverFilter.choices) { filter in
+                    Button(filter.title) {
+                        viewModel.filter = filter
+                    }
+                    .buttonStyle(FilterButtonStyle(isSelected: viewModel.filter == filter))
+                    .accessibilityAddTraits(viewModel.filter == filter ? .isSelected : [])
+                    .accessibilityIdentifier("discover-filter-\(filter.id)")
+                }
+            }
+            .padding(.horizontal, sideMargin)
+            // Room for the pencil circle and the focus underline.
+            .padding(.vertical, 16)
+        }
+        .scrollClipDisabled()
+        // Up from any poster reaches the filters.
+        .focusSection()
     }
 }
 

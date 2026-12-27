@@ -284,8 +284,9 @@ extension AppUITests {
             // The first title on the first shelf. See `SampleTitleCatalog`.
             let card = app.buttons["discover-popularOnStreaming-movie/9401"]
             try #require(card.waitForExistence(timeout: 10))
-            // One press down reaches the first shelf; a second would reach the
-            // next shelf.
+            // One press down reaches the filter row and a second the first
+            // shelf; a third would reach the next shelf.
+            remote.press(.down)
             remote.press(.down)
             try #require(moveFocus(to: card, pressing: [.left], limit: 8))
             #expect(card.label == "Paper Lanterns, movie, 2026, not on your list")
@@ -298,6 +299,46 @@ extension AppUITests {
             try expectOnWatchlist("movie/9401")
         }
 
+        @Test func filteringDiscoverByService() throws {
+            try launch()
+            defer { app.terminate() }
+            try showTab("Discover")
+
+            // See `SampleTitleCatalog`: The Matrix is on HBO Max, Breaking Bad
+            // on Netflix.
+            let matrix = app.buttons["discover-popularOnStreaming-movie/603"]
+            let breakingBad = app.buttons["discover-popularOnStreaming-tv/1396"]
+            let trending = app.buttons["discover-trending-movie/9101"]
+            let heading = app.staticTexts["discover-popularOnStreaming-heading"]
+            try #require(matrix.waitForExistence(timeout: 10))
+            #expect(breakingBad.exists)
+            #expect(trending.exists)
+            #expect(heading.label == "Popular on streaming")
+            #expect(app.buttons["discover-filter-all"].isSelected)
+
+            // One press down from the tab bar reaches the filter row.
+            let netflix = app.buttons["discover-filter-service-netflix"]
+            remote.press(.down)
+            try #require(moveFocus(to: netflix, pressing: [.right, .left], limit: 10))
+            remote.press(.select)
+
+            // Only what is on Netflix is left, on the one shelf that a
+            // service can narrow.
+            #expect(matrix.waitForNonExistence(timeout: 5))
+            #expect(breakingBad.exists)
+            #expect(!trending.exists)
+            #expect(heading.label == "Popular on Netflix")
+            #expect(netflix.isSelected)
+            #expect(!app.buttons["discover-filter-all"].isSelected)
+
+            // All brings every shelf back.
+            let all = app.buttons["discover-filter-all"]
+            try #require(moveFocus(to: all, pressing: [.left], limit: 10))
+            remote.press(.select)
+            #expect(matrix.waitForExistence(timeout: 5))
+            #expect(trending.waitForExistence(timeout: 5))
+        }
+
         @Test func openingDetailsFromDiscover() throws {
             try launch()
             defer { app.terminate() }
@@ -305,6 +346,7 @@ extension AppUITests {
 
             let card = app.buttons["discover-popularOnStreaming-movie/9401"]
             try #require(card.waitForExistence(timeout: 10))
+            remote.press(.down)
             remote.press(.down)
             try #require(moveFocus(to: card, pressing: [.left], limit: 8))
 
