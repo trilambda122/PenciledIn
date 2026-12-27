@@ -91,7 +91,8 @@ Rules for links:
 - The allow-list goes further than checking: it rebuilds the link from the service's own host and the checked path. The query and fragment are dropped. The scheme must be `https`, the host must match one of the service's hosts exactly, and the path may hold only letters, digits, and `. _ ~ -` in single-slash segments. For Netflix the path must begin `/title/` or `/watch/`; for `www.amazon.com`, `/gp/video/`.
 - `WatchLinkLauncher` asks the allow-list again immediately before handing any URL to the system.
 - Try the title link first. If the system reports the link cannot be opened, open the streaming app's home instead.
-- Netflix is reported to have stopped accepting title links on Apple TV in September 2025. Expect the fallback for Netflix, and confirm on a real device.
+- Netflix is reported to have stopped accepting title links on Apple TV in September 2025. Seen on a real Apple TV with v1.0-b1: "Watch on Netflix" opened Netflix at its home screen, while HBO Max and Apple TV opened at the title.
+- A service whose app ignores title links is marked `opensTitleLinks: false` in `StandardLinkAllowList.services` (Netflix only, so far). Its button reads "Go to Netflix", as does the button for any title with no title link. The title link is still tried first, so nothing else changes if the app starts accepting links again.
 - Request the link only when the viewer opens the Detail screen, not for every poster, to conserve the free quota.
 
 Known services, in `StandardLinkAllowList.services`:

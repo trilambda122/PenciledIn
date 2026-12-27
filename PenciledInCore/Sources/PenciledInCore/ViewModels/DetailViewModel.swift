@@ -302,9 +302,14 @@ public final class DetailViewModel {
         StreamingOptionChooser.primary(from: options, subscribedProviderIDs: subscribedProviderIDs)
     }
 
-    /// The main button's label, such as "Watch on Netflix".
+    /// The main button's label: "Watch on HBO Max" when the button opens
+    /// the title itself, and "Go to Netflix" when it can only open the
+    /// service's app at its home screen.
     public var watchButtonTitle: String? {
-        watchOption.map { "Watch on \($0.service.name)" }
+        watchOption.map { option in
+            option.link.opensTitle
+                ? "Watch on \(option.service.name)" : "Go to \(option.service.name)"
+        }
     }
 
     private var trailerLink: WatchLink? {

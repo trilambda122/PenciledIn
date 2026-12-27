@@ -8,7 +8,7 @@ public struct StreamingService: Hashable, Sendable, Identifiable {
     /// The service's identifier in the Streaming Availability API, such as
     /// `netflix`.
     public let id: String
-    /// The name on the "Watch on" button.
+    /// The name on the "Watch on" or "Go to" button.
     public let name: String
     /// The service's TMDB watch-provider identifiers, which is how the
     /// household's "my services" selection refers to it.
@@ -20,6 +20,27 @@ public struct StreamingService: Hashable, Sendable, Identifiable {
     let titlePaths: [String: [String]]
     /// The link that opens the service's app at its home screen.
     let homeLink: String
+    /// Whether the service's Apple TV app opens at a title when given the
+    /// title's link. `false` for an app that is known to ignore title links
+    /// and open at its home screen, so the button does not promise more
+    /// than it does.
+    let opensTitleLinks: Bool
+
+    init(
+        id: String,
+        name: String,
+        tmdbProviderIDs: Set<Int>,
+        titlePaths: [String: [String]],
+        homeLink: String,
+        opensTitleLinks: Bool = true
+    ) {
+        self.id = id
+        self.name = name
+        self.tmdbProviderIDs = tmdbProviderIDs
+        self.titlePaths = titlePaths
+        self.homeLink = homeLink
+        self.opensTitleLinks = opensTitleLinks
+    }
 }
 
 /// How a title is offered on a service.
@@ -49,6 +70,13 @@ public struct WatchLink: Hashable, Sendable {
     public let titleURL: URL?
     /// The service's app at its home screen.
     public let homeURL: URL
+
+    /// Whether opening this link is expected to land on the title itself.
+    /// `false` when there is no title link, or when the service's app is
+    /// known to ignore one; the app then opens at its home screen.
+    public var opensTitle: Bool {
+        titleURL != nil && service.opensTitleLinks
+    }
 }
 
 /// One way to watch a title: a service, how it is offered there, and the

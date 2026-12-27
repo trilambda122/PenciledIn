@@ -41,7 +41,10 @@ public struct StandardLinkAllowList: LinkAllowList {
         StreamingService(
             id: "netflix", name: "Netflix", tmdbProviderIDs: [8, 175, 1796],
             titlePaths: ["www.netflix.com": ["/title/", "/watch/"]],
-            homeLink: "nflx://"),
+            homeLink: "nflx://",
+            // Seen on a real Apple TV with v1.0-b1: a title link opens
+            // Netflix at its home screen, not at the title.
+            opensTitleLinks: false),
         StreamingService(
             id: "prime", name: "Prime Video", tmdbProviderIDs: [9, 2100],
             titlePaths: [

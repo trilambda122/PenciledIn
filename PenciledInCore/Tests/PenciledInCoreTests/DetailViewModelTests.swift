@@ -403,7 +403,18 @@ struct DetailViewModelTests {
     func watchButtonDefault() async throws {
         let viewModel = makeViewModel(links: try matrixLinks())
         await viewModel.load()
-        #expect(viewModel.watchButtonTitle == "Watch on Netflix")
+        #expect(viewModel.watchButtonTitle == "Go to Netflix")
+    }
+
+    // Netflix, above, ignores title links on Apple TV, so it too is "Go to".
+    @Test("A service that gave no title link is a place to go, not a title to watch")
+    func watchButtonWithoutTitleLink() async throws {
+        let links = FakeStreamingLinkProvider([
+            "movie/603": [try sampleOption("hbo", .subscription)]
+        ])
+        let viewModel = makeViewModel(links: links)
+        await viewModel.load()
+        #expect(viewModel.watchButtonTitle == "Go to HBO Max")
     }
 
     @Test("Watching opens the title's checked link")

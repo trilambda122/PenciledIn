@@ -124,6 +124,24 @@ struct LinkAllowListTests {
         #expect(link.homeURL.absoluteString == "hulu://")
     }
 
+    @Test("A link opens the title only with a title link, on an app that accepts one")
+    func opensTitle() throws {
+        let hbo = try #require(
+            allowList.watchLink(
+                serviceID: "hbo", receivedLink: "https://play.max.com/movie/abc"))
+        #expect(hbo.opensTitle)
+
+        let noLink = try #require(allowList.watchLink(serviceID: "hbo", receivedLink: nil))
+        #expect(!noLink.opensTitle)
+
+        // Netflix on Apple TV opens at its home screen whatever it is sent.
+        let netflix = try #require(
+            allowList.watchLink(
+                serviceID: "netflix", receivedLink: "https://www.netflix.com/title/20557937"))
+        #expect(netflix.titleURL != nil)
+        #expect(!netflix.opensTitle)
+    }
+
     @Test(
         "An unknown service gets no link at all",
         arguments: ["plex", "fandango", "", "Netflix", "netflix ", "evil"])
