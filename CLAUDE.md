@@ -67,7 +67,7 @@ Commands:
 swift test --package-path PenciledInCore
 
 # Full suite on the Apple TV simulator
-xcodebuild test -scheme PenciledIn -destination 'platform=tvOS Simulator,name=Apple TV 4K (3rd generation)'
+xcodebuild test -scheme PenciledIn -destination 'platform=tvOS Simulator,name=Apple TV 4K (4th generation)'
 ```
 
 Adjust the simulator name to one that `xcrun simctl list devices` shows.
