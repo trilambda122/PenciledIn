@@ -81,6 +81,13 @@ Adjust the simulator name to one that `xcrun simctl list devices` shows.
 - The pre-commit secret scan (`scripts/secret-scan.sh`) must be installed as a Git hook and must pass. Never bypass it with `--no-verify`.
 - The remote is the private GitHub repository `https://github.com/trilambda122/PenciledIn`. Add it as `origin`. Do not push until the secret scan hook is installed and passes on the full history.
 
+## Bugs and feature requests
+
+- The list lives in GitHub Issues on the `origin` repository, not in a file. Read it with `gh issue list`.
+- Two labels only: `bug` for something that is wrong, `enhancement` for something wanted.
+- A commit that resolves an issue says so in its message, for example `Fixes #12`, so the issue closes when the commit reaches `main`.
+- An issue is a request, not approval. The rules above still apply: stay in scope, and ask before changing the data model.
+
 ## Design
 
 - Build from native tvOS components: the system `TabView` tab bar, system focus engine, standard buttons. The pencil motif goes on content, not on system chrome.
