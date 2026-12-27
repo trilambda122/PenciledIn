@@ -41,14 +41,17 @@ actor FakeHTTPTransport: HTTPTransport {
 
     private(set) var requests: [URLRequest] = []
     private let reply: Reply
+    /// Answers for particular URL paths, in place of `reply`.
+    private let repliesByPath: [String: Reply]
 
-    init(_ reply: Reply) {
+    init(_ reply: Reply, byPath repliesByPath: [String: Reply] = [:]) {
         self.reply = reply
+        self.repliesByPath = repliesByPath
     }
 
     func data(for request: URLRequest) async throws -> (Data, HTTPURLResponse) {
         requests.append(request)
-        switch reply {
+        switch repliesByPath[request.url?.path ?? ""] ?? reply {
         case .response(let status, let body):
             guard let url = request.url,
                 let response = HTTPURLResponse(
@@ -81,7 +84,8 @@ func json(_ object: Any) throws -> Data {
 
 /// Every call the catalog offers, so one test can run against all of them.
 enum CatalogCall: String, CaseIterable, Sendable, CustomTestStringConvertible {
-    case search, trendingThisWeek, nowPlaying, upcoming, movieDetail, tvDetail
+    case search, trendingThisWeek, popularOnStreaming, nowPlaying, upcoming
+    case movieDetail, tvDetail
     case movieAvailability, tvAvailability
     case movieIMDbID, tvIMDbID
 
@@ -90,7 +94,7 @@ enum CatalogCall: String, CaseIterable, Sendable, CustomTestStringConvertible {
     /// Whether the call returns a list of titles.
     var isList: Bool {
         switch self {
-        case .search, .trendingThisWeek, .nowPlaying, .upcoming: true
+        case .search, .trendingThisWeek, .popularOnStreaming, .nowPlaying, .upcoming: true
         case .movieDetail, .tvDetail, .movieAvailability, .tvAvailability: false
         case .movieIMDbID, .tvIMDbID: false
         }
@@ -108,6 +112,7 @@ enum CatalogCall: String, CaseIterable, Sendable, CustomTestStringConvertible {
         switch self {
         case .search: _ = try await catalog.search("matrix")
         case .trendingThisWeek: _ = try await catalog.trendingThisWeek()
+        case .popularOnStreaming: _ = try await catalog.popularOnStreaming(providerIDs: [8])
         case .nowPlaying: _ = try await catalog.nowPlaying()
         case .upcoming: _ = try await catalog.upcoming()
         case .movieDetail: _ = try await catalog.detail(tmdbID: 603, mediaType: .movie)

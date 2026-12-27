@@ -38,6 +38,55 @@ struct TMDBRequestTests {
         #expect(try queryItems(of: request) == ["language": "en-US"])
     }
 
+    @Test("Popular on streaming asks for movies and TV shows a US subscription includes")
+    func popularOnStreamingRequest() async throws {
+        let (catalog, transport) = makeCatalog(body: emptyList)
+
+        _ = try await catalog.popularOnStreaming(providerIDs: [])
+
+        let requests = await transport.requests.sorted {
+            ($0.url?.path ?? "") < ($1.url?.path ?? "")
+        }
+        #expect(requests.map(\.url?.path) == ["/3/discover/movie", "/3/discover/tv"])
+        let shared = [
+            "language": "en-US", "page": "1", "sort_by": "popularity.desc",
+            "include_adult": "false", "watch_region": "US",
+            "with_watch_monetization_types": "flatrate",
+        ]
+        #expect(try queryItems(of: requests[0]) == shared)
+        // Daily news, soap and talk shows are left out of the TV list.
+        #expect(
+            try queryItems(of: requests[1])
+                == shared.merging(["without_genres": "10763,10766,10767"]) { $1 })
+    }
+
+    @Test("Popular on streaming names the services to look on, any one of them")
+    func popularOnStreamingProviders() async throws {
+        let (catalog, transport) = makeCatalog(body: emptyList)
+
+        // Numbers that cannot be providers are left out.
+        _ = try await catalog.popularOnStreaming(providerIDs: [1796, 8, 175, 0, -4])
+
+        let requests = await transport.requests
+        #expect(requests.count == 2)
+        for request in requests {
+            #expect(try queryItems(of: request)["with_watch_providers"] == "8|175|1796")
+            // The separator is escaped, not sent raw.
+            #expect(request.url?.absoluteString.contains("8%7C175%7C1796") == true)
+        }
+    }
+
+    @Test("Popular on streaming names only so many services")
+    func popularOnStreamingProviderLimit() async throws {
+        let (catalog, transport) = makeCatalog(body: emptyList)
+
+        _ = try await catalog.popularOnStreaming(providerIDs: Set(1...500))
+
+        let request = try #require(await transport.requests.first)
+        let providers = try #require(try queryItems(of: request)["with_watch_providers"])
+        #expect(providers.split(separator: "|").count == TMDBTitleCatalog.maximumProviders)
+    }
+
     @Test("Now playing and upcoming ask for United States movie lists")
     func movieListRequests() async throws {
         let (catalog, transport) = makeCatalog(body: emptyList)
@@ -114,14 +163,16 @@ struct TMDBRequestTests {
         try await call.perform(on: catalog)
 
         let requests = await transport.requests
-        #expect(requests.count == 1)
-        let request = try #require(requests.first)
-        #expect(request.value(forHTTPHeaderField: "Authorization") == "Bearer \(testToken)")
-        #expect(request.value(forHTTPHeaderField: "Accept") == "application/json")
-        #expect(request.url?.absoluteString.contains(testToken) == false)
-        #expect(request.url?.scheme == "https")
-        #expect(request.url?.host == "api.themoviedb.org")
-        #expect(request.httpBody == nil)
+        // Popular on streaming asks for movies and TV shows separately.
+        #expect(requests.count == (call == .popularOnStreaming ? 2 : 1))
+        for request in requests {
+            #expect(request.value(forHTTPHeaderField: "Authorization") == "Bearer \(testToken)")
+            #expect(request.value(forHTTPHeaderField: "Accept") == "application/json")
+            #expect(request.url?.absoluteString.contains(testToken) == false)
+            #expect(request.url?.scheme == "https")
+            #expect(request.url?.host == "api.themoviedb.org")
+            #expect(request.httpBody == nil)
+        }
     }
 
     @Test("No description, interpolation, or dump of the catalog reveals the token")

@@ -40,6 +40,7 @@ actor FakeTitleCatalog: TitleCatalog {
 
     func search(_ query: String) async throws -> [TitleSummary] { [] }
     func trendingThisWeek() async throws -> [TitleSummary] { [] }
+    func popularOnStreaming(providerIDs: Set<Int>) async throws -> [TitleSummary] { [] }
     func nowPlaying() async throws -> [TitleSummary] { [] }
     func upcoming() async throws -> [TitleSummary] { [] }
     func detail(tmdbID: Int, mediaType: MediaType) async throws -> TitleDetail {

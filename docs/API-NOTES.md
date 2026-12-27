@@ -15,6 +15,7 @@ Expected uses:
 | --- | --- |
 | Search movies and TV together | `/search/multi` |
 | Trending this week | `/trending/all/week` |
+| Popular on streaming | `/discover/movie` and `/discover/tv` |
 | Now playing in theaters | `/movie/now_playing` |
 | Coming soon | `/movie/upcoming` |
 | Movie detail | `/movie/{id}` with `append_to_response=credits,videos,watch/providers,external_ids,images` |
@@ -28,6 +29,8 @@ Status: implemented as `TMDBTitleCatalog` and confirmed against the live service
 - `/configuration` is not called. The image host (`image.tmdb.org`) and sizes are fixed in `TMDBImage`, so the host can never come from a response.
 - Detail requests add `include_image_language=en,null`; without it the appended `images` list has no logos.
 - `/movie/now_playing` and `/movie/upcoming` are requested with `region=US`. Their items carry no `media_type`.
+- "Popular on streaming" is two requests, `/discover/movie` and `/discover/tv`, confirmed live on 2026-12-27. Both send `sort_by=popularity.desc`, `watch_region=US`, `with_watch_monetization_types=flatrate` (included with a subscription) and `include_adult=false`. To look on particular services they add `with_watch_providers` with the TMDB provider numbers joined by `|`, which means any one of them. The two lists are mixed in turn, movie then show. Items carry no `media_type`; the path gives it.
+- The TV request adds `without_genres=10763,10766,10767` (News, Soap, Talk). Without it the top of the list is daily talk shows and soaps.
 - The `link` inside `watch/providers` is a web page, not a streaming link. It is never read.
 - Some logos are SVG files, which the interface cannot draw. The first PNG is used.
 - The "my services" selection stores TMDB watch-provider numbers. Each service tile in Settings covers that service's own plans, confirmed against `/watch/providers/movie` and `/watch/providers/tv` for the US on 2026-12-21: Netflix 8, 175, 1796; HBO Max 1899; Hulu 15; Disney+ 337; Prime Video 9, 2100; Apple TV 350; Peacock 386, 387; Paramount+ 2303, 2616 (and the retired 531). The same service resold as a channel inside another app has its own number and is left out. TMDB renames and renumbers providers from time to time; check this list again if the My Services filter starts missing titles.

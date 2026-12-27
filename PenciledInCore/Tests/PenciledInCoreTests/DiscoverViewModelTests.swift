@@ -23,6 +23,7 @@ struct DiscoverViewModelTests {
 
     private func loadedCatalog() -> FakeBrowseCatalog {
         FakeBrowseCatalog(
+            popular: [SampleTitles.breakingBad, SampleTitles.reloaded],
             trending: [SampleTitles.matrix, SampleTitles.breakingBad],
             nowPlaying: [SampleTitles.reloaded],
             upcoming: [SampleTitles.undated])
@@ -30,12 +31,15 @@ struct DiscoverViewModelTests {
 
     // MARK: Shelves
 
-    @Test("Three shelves, in the order of the design")
+    @Test("Four shelves, what can be streamed now first")
     func shelfOrder() {
-        #expect(DiscoverShelf.allCases == [.trending, .nowPlaying, .comingSoon])
         #expect(
-            DiscoverShelf.allCases.map(\.title)
-                == ["Trending this week", "Now playing in theaters", "Coming soon"])
+            DiscoverShelf.allCases == [.popularOnStreaming, .trending, .nowPlaying, .comingSoon])
+        #expect(
+            DiscoverShelf.allCases.map(\.title) == [
+                "Popular on streaming", "Trending this week", "Now playing in theaters",
+                "Coming soon",
+            ])
     }
 
     @Test("Every shelf shows placeholders before anything loads")
@@ -57,7 +61,11 @@ struct DiscoverViewModelTests {
                 == .loaded([SampleTitles.matrix, SampleTitles.breakingBad]))
         #expect(viewModel.content(for: .nowPlaying) == .loaded([SampleTitles.reloaded]))
         #expect(viewModel.content(for: .comingSoon) == .loaded([SampleTitles.undated]))
-        #expect(await Set(catalog.calls) == [.trending, .nowPlaying, .upcoming])
+        // Popular on streaming looks on every subscription service.
+        #expect(
+            viewModel.content(for: .popularOnStreaming)
+                == .loaded([SampleTitles.breakingBad, SampleTitles.reloaded]))
+        #expect(await Set(catalog.calls) == [.popular([]), .trending, .nowPlaying, .upcoming])
     }
 
     @Test("A shelf with no titles says so")
@@ -141,7 +149,7 @@ struct DiscoverViewModelTests {
         await viewModel.load()
         clock.advance(by: DiscoverViewModel.refreshInterval - 1)
         await viewModel.load()
-        #expect(await catalog.calls.count == 3)
+        #expect(await catalog.calls.count == 4)
     }
 
     @Test("After an hour the shelves are fetched again")
@@ -156,7 +164,7 @@ struct DiscoverViewModelTests {
         await viewModel.load()
 
         #expect(viewModel.content(for: .trending) == .loaded([SampleTitles.reloaded]))
-        #expect(await catalog.calls.count == 6)
+        #expect(await catalog.calls.count == 8)
     }
 
     @Test("A failed refresh keeps the titles already on the shelf")
@@ -183,7 +191,7 @@ struct DiscoverViewModelTests {
         let second = Task { await viewModel.load() }
         await first.value
         await second.value
-        #expect(await catalog.calls.count == 3)
+        #expect(await catalog.calls.count == 4)
     }
 
     // MARK: Adding

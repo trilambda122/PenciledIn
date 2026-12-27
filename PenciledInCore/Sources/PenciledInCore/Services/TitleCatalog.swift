@@ -25,6 +25,13 @@ public protocol TitleCatalog: Sendable {
     /// Movies and TV shows trending this week.
     func trendingThisWeek() async throws -> [TitleSummary]
 
+    /// The most popular movies and TV shows included with a subscription in
+    /// the United States, mixed together.
+    ///
+    /// - Parameter providerIDs: The TMDB watch-provider numbers of the
+    ///   services to look on. Empty means any subscription service.
+    func popularOnStreaming(providerIDs: Set<Int>) async throws -> [TitleSummary]
+
     /// Movies now playing in theaters in the United States.
     func nowPlaying() async throws -> [TitleSummary]
 
@@ -54,6 +61,10 @@ public struct UnconfiguredTitleCatalog: TitleCatalog {
     }
 
     public func trendingThisWeek() async throws -> [TitleSummary] {
+        throw TitleCatalogError.unauthorized
+    }
+
+    public func popularOnStreaming(providerIDs: Set<Int>) async throws -> [TitleSummary] {
         throw TitleCatalogError.unauthorized
     }
 

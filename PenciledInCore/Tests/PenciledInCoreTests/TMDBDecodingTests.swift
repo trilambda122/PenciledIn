@@ -54,6 +54,58 @@ struct TMDBDecodingTests {
         #expect(Set(results.map(\.id)).count == results.count)
     }
 
+    @Test("Popular on streaming mixes the movie and TV lists, taking each in turn")
+    func popularOnStreaming() async throws {
+        let transport = FakeHTTPTransport(
+            .response(status: 404, body: Data()),
+            byPath: [
+                "/3/discover/movie": .response(
+                    status: 200, body: try Fixture.tmdb("discover-movie")),
+                "/3/discover/tv": .response(status: 200, body: try Fixture.tmdb("discover-tv")),
+            ])
+        let catalog = TMDBTitleCatalog(readToken: testToken, transport: transport)
+
+        let results = try await catalog.popularOnStreaming(providerIDs: [])
+
+        // Twenty of each, which the service does not label with a type.
+        #expect(results.count == 40)
+        #expect(results[0].id == "movie/1620334")
+        #expect(results[0].title == "Revenge")
+        #expect(results[1].id == "tv/224377")
+        #expect(results[1].title == "Harry Potter")
+        #expect(results[1].releaseYear == 2026)
+        #expect(results[2].mediaType == .movie)
+        #expect(results[3].mediaType == .tv)
+        #expect(results.count { $0.mediaType == .movie } == 20)
+        #expect(Set(results.map(\.id)).count == results.count)
+    }
+
+    @Test("Popular on streaming fails when either of its two lists fails")
+    func popularOnStreamingHalfFails() async throws {
+        let transport = FakeHTTPTransport(
+            .response(status: 500, body: Data()),
+            byPath: [
+                "/3/discover/movie": .response(
+                    status: 200, body: try Fixture.tmdb("discover-movie"))
+            ])
+        let catalog = TMDBTitleCatalog(readToken: testToken, transport: transport)
+
+        await #expect(throws: TitleCatalogError.unavailable) {
+            _ = try await catalog.popularOnStreaming(providerIDs: [])
+        }
+    }
+
+    @Test("Mixing two lists keeps each one's order and stops at the list limit")
+    func interleaving() {
+        func titles(_ mediaType: MediaType, _ count: Int) -> [TitleSummary] {
+            (1...count).map { TitleSummary(tmdbID: $0, mediaType: mediaType, title: "T\($0)") }
+        }
+        let mixed = TMDBTitleCatalog.interleaved(titles(.movie, 1), titles(.tv, 3))
+        #expect(mixed.map(\.id) == ["movie/1", "tv/1", "tv/2", "tv/3"])
+        #expect(TMDBTitleCatalog.interleaved([], []).isEmpty)
+        #expect(TMDBTitleCatalog.interleaved(titles(.movie, 30), titles(.tv, 30)).count == 40)
+    }
+
     @Test("Now playing returns movies, which the service does not label with a type")
     func nowPlaying() async throws {
         let (catalog, _) = makeCatalog(body: try Fixture.tmdb("movie-now-playing"))

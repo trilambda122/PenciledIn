@@ -6,6 +6,8 @@ import Foundation
 /// records what was asked, and can be told to fail.
 actor FakeBrowseCatalog: TitleCatalog {
     enum Call: Hashable {
+        /// Popular on streaming, with the provider numbers asked for.
+        case popular(Set<Int>)
         case trending
         case nowPlaying
         case upcoming
@@ -13,11 +15,15 @@ actor FakeBrowseCatalog: TitleCatalog {
     }
 
     private var shelves: [Call: [TitleSummary]]
+    /// The answer to a popular-on-streaming request with no answer of its
+    /// own in `shelves`.
+    private var popular: [TitleSummary]
     private var searchResults: [String: [TitleSummary]]
     private var failing: Set<Call>
     private(set) var calls: [Call] = []
 
     init(
+        popular: [TitleSummary] = [],
         trending: [TitleSummary] = [],
         nowPlaying: [TitleSummary] = [],
         upcoming: [TitleSummary] = [],
@@ -25,6 +31,7 @@ actor FakeBrowseCatalog: TitleCatalog {
         failing: Set<Call> = []
     ) {
         self.shelves = [.trending: trending, .nowPlaying: nowPlaying, .upcoming: upcoming]
+        self.popular = popular
         self.searchResults = searchResults
         self.failing = failing
     }
@@ -64,6 +71,9 @@ actor FakeBrowseCatalog: TitleCatalog {
         if case .search(let query) = call {
             return searchResults[query] ?? []
         }
+        if case .popular = call {
+            return shelves[call] ?? popular
+        }
         return shelves[call] ?? []
     }
 
@@ -71,6 +81,9 @@ actor FakeBrowseCatalog: TitleCatalog {
         try await answer(.search(query))
     }
     func trendingThisWeek() async throws -> [TitleSummary] { try await answer(.trending) }
+    func popularOnStreaming(providerIDs: Set<Int>) async throws -> [TitleSummary] {
+        try await answer(.popular(providerIDs))
+    }
     func nowPlaying() async throws -> [TitleSummary] { try await answer(.nowPlaying) }
     func upcoming() async throws -> [TitleSummary] { try await answer(.upcoming) }
 

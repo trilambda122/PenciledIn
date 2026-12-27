@@ -282,20 +282,20 @@ extension AppUITests {
             try showTab("Discover")
 
             // The first title on the first shelf. See `SampleTitleCatalog`.
-            let card = app.buttons["discover-trending-movie/9101"]
+            let card = app.buttons["discover-popularOnStreaming-movie/9401"]
             try #require(card.waitForExistence(timeout: 10))
             // One press down reaches the first shelf; a second would reach the
             // next shelf.
             remote.press(.down)
             try #require(moveFocus(to: card, pressing: [.left], limit: 8))
-            #expect(card.label == "Copper Season, movie, 2026, not on your list")
+            #expect(card.label == "Paper Lanterns, movie, 2026, not on your list")
 
             remote.press(.select)
 
             let added = NSPredicate(
-                format: "label == %@", "Copper Season, movie, 2026, on your list")
+                format: "label == %@", "Paper Lanterns, movie, 2026, on your list")
             #expect(app.buttons.matching(added).firstMatch.waitForExistence(timeout: 5))
-            try expectOnWatchlist("movie/9101")
+            try expectOnWatchlist("movie/9401")
         }
 
         @Test func openingDetailsFromDiscover() throws {
@@ -303,7 +303,7 @@ extension AppUITests {
             defer { app.terminate() }
             try showTab("Discover")
 
-            let card = app.buttons["discover-trending-movie/9101"]
+            let card = app.buttons["discover-popularOnStreaming-movie/9401"]
             try #require(card.waitForExistence(timeout: 10))
             remote.press(.down)
             try #require(moveFocus(to: card, pressing: [.left], limit: 8))
@@ -313,7 +313,7 @@ extension AppUITests {
             remote.press(.select, forDuration: 1.2)
             let add = app.buttons["detail-add"]
             try #require(add.waitForExistence(timeout: 5))
-            #expect(app.descendants(matching: .any)["detail-title"].label == "Copper Season")
+            #expect(app.descendants(matching: .any)["detail-title"].label == "Paper Lanterns")
             #expect(!app.buttons["detail-remove"].exists)
 
             // Adding it there swaps the button for the two that change it.
@@ -325,7 +325,7 @@ extension AppUITests {
             remote.press(.menu)
             try #require(add.waitForNonExistence(timeout: 5))
             let onList = NSPredicate(
-                format: "label == %@", "Copper Season, movie, 2026, on your list")
+                format: "label == %@", "Paper Lanterns, movie, 2026, on your list")
             try #require(app.buttons.matching(onList).firstMatch.waitForExistence(timeout: 5))
 
             // Selecting a title that is already on the list opens its details.
@@ -336,7 +336,7 @@ extension AppUITests {
             try #require(app.buttons["detail-watched"].waitForNonExistence(timeout: 5))
 
             // After a long press and back, an ordinary press still adds.
-            let next = app.buttons["discover-trending-tv/1396"]
+            let next = app.buttons["discover-popularOnStreaming-tv/1396"]
             try #require(moveFocus(to: next, pressing: [.right], limit: 2))
             remote.press(.select, forDuration: 1.2)
             try #require(add.waitForExistence(timeout: 5))

@@ -1,8 +1,10 @@
 import Foundation
 import Observation
 
-/// The three Discover shelves, in the order they are shown.
+/// The Discover shelves, in the order they are shown.
 public enum DiscoverShelf: String, CaseIterable, Identifiable, Sendable {
+    /// What can be streamed now with a subscription.
+    case popularOnStreaming
     case trending
     case nowPlaying
     case comingSoon
@@ -11,6 +13,7 @@ public enum DiscoverShelf: String, CaseIterable, Identifiable, Sendable {
 
     public var title: String {
         switch self {
+        case .popularOnStreaming: "Popular on streaming"
         case .trending: "Trending this week"
         case .nowPlaying: "Now playing in theaters"
         case .comingSoon: "Coming soon"
@@ -109,6 +112,8 @@ public final class DiscoverViewModel: TitleBrowsing {
                 group.addTask {
                     let titles: [TitleSummary]?
                     switch shelf {
+                    case .popularOnStreaming:
+                        titles = try? await catalog.popularOnStreaming(providerIDs: [])
                     case .trending: titles = try? await catalog.trendingThisWeek()
                     case .nowPlaying: titles = try? await catalog.nowPlaying()
                     case .comingSoon: titles = try? await catalog.upcoming()

@@ -29,7 +29,7 @@ The app has five screens.
 | Screen | What it does |
 | --- | --- |
 | Watchlist | Poster grid of saved titles. Filter by movies or TV, watched or unwatched, and “my services”. Each card shows the logo of the main service streaming it. |
-| Discover | Rows of trending, now playing and upcoming titles. The focused card shows its scores. One click adds a title. |
+| Discover | Rows of popular-on-streaming, trending, now playing and upcoming titles. (Popular on streaming was added after the first build, 2026-12-27.) The focused card shows its scores. One click adds a title. |
 | Search | Find any title on TMDB by name. Text entry by Siri dictation on the remote or the iPhone keyboard prompt. Results show scores on the focused card. |
 | Detail | Synopsis, cast, runtime, trailer link, scores, and where to watch grouped by subscription, free, and rent or buy. Buttons: add or remove, mark watched, and “Watch on \[service\]”. |
 | Settings | Pick the services you subscribe to and view the required data credits. |

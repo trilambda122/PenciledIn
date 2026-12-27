@@ -45,6 +45,14 @@ public struct TMDBTitleCatalog: TitleCatalog {
             .summaries(defaultMediaType: nil)
     }
 
+    public func popularOnStreaming(providerIDs: Set<Int>) async throws -> [TitleSummary] {
+        // TMDB lists movies and TV shows separately. Both are asked for at
+        // the same time, and both must answer.
+        async let movies = discover(.movie, providerIDs: providerIDs)
+        async let shows = discover(.tv, providerIDs: providerIDs)
+        return Self.interleaved(try await movies, try await shows)
+    }
+
     public func nowPlaying() async throws -> [TitleSummary] {
         try await movieList("/movie/now_playing")
     }
@@ -102,6 +110,57 @@ public struct TMDBTitleCatalog: TitleCatalog {
     }
 
     // MARK: Requests
+
+    /// The most providers named in one discover request.
+    static let maximumProviders = 20
+    /// News, soap and talk shows: on the air daily, so they crowd the top of
+    /// TMDB's popularity order without being what a watchlist is for.
+    private static let dailyShowGenres = "10763,10766,10767"
+
+    /// One page of TMDB's discover list: the most popular titles of one kind
+    /// that a United States subscription includes.
+    private func discover(_ mediaType: MediaType, providerIDs: Set<Int>) async throws
+        -> [TitleSummary]
+    {
+        var query = [
+            Self.language,
+            URLQueryItem(name: "page", value: "1"),
+            URLQueryItem(name: "sort_by", value: "popularity.desc"),
+            URLQueryItem(name: "include_adult", value: "false"),
+            URLQueryItem(name: "watch_region", value: "US"),
+            // "flatrate" is TMDB's word for included with a subscription.
+            URLQueryItem(name: "with_watch_monetization_types", value: "flatrate"),
+        ]
+        let providers = providerIDs.filter { $0 > 0 }.sorted().prefix(Self.maximumProviders)
+        if !providers.isEmpty {
+            // "|" between numbers means any one of them.
+            query.append(
+                URLQueryItem(
+                    name: "with_watch_providers",
+                    value: providers.map(String.init).joined(separator: "|")))
+        }
+        if mediaType == .tv {
+            query.append(URLQueryItem(name: "without_genres", value: Self.dailyShowGenres))
+        }
+        // Discover items do not state a media type; the path does.
+        return try await get(
+            "/discover/\(mediaType.rawValue)", query: query, as: TMDBListResponse.self
+        )
+        .summaries(defaultMediaType: mediaType)
+    }
+
+    /// Two lists taken in turn, first with first, up to the list limit. What
+    /// is left of the longer list follows.
+    static func interleaved(_ first: [TitleSummary], _ second: [TitleSummary])
+        -> [TitleSummary]
+    {
+        var result: [TitleSummary] = []
+        for index in 0..<max(first.count, second.count) {
+            if index < first.count { result.append(first[index]) }
+            if index < second.count { result.append(second[index]) }
+        }
+        return Array(result.prefix(ResponseLimits.listItems))
+    }
 
     private func movieList(_ path: String) async throws -> [TitleSummary] {
         try await get(

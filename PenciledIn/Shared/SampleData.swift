@@ -111,6 +111,8 @@
             "tv/711": WatchAvailability(subscription: [hulu, netflix]),
             "tv/9002": WatchAvailability(
                 subscription: [WatchProvider(id: 531, name: "Paramount Plus")]),
+            "movie/9401": WatchAvailability(subscription: [netflix]),
+            "tv/9402": WatchAvailability(subscription: [hulu]),
         ]
 
         func availability(tmdbID: Int, mediaType: MediaType) async throws -> WatchAvailability {
@@ -141,6 +143,12 @@
             1_170_608, .movie, "Dune: Part Three", 2026, poster: "/d43fvHQsIMa4kpyhKXw0haEJIvI.jpg")
         private static let harborLights = summary(9004, .tv, "Harbor Lights", 2025)
 
+        /// Every title here has a subscription service in
+        /// `availabilityByTitleID`, which is what the shelf's filter reads.
+        private static let popular = [
+            summary(9401, .movie, "Paper Lanterns", 2026), breakingBad, matrix, harborLights,
+            reloaded, threatMatrix, summary(9402, .tv, "Salt Flats", 2025),
+        ]
         private static let trending = [
             summary(9101, .movie, "Copper Season", 2026), breakingBad, dune, matrix,
             summary(9102, .tv, "Low Orbit", 2026), threatMatrix,
@@ -176,7 +184,7 @@
         /// Every sample title whose name contains the search.
         func search(_ query: String) async throws -> [TitleSummary] {
             var seen: Set<String> = []
-            let everything = (Self.trending + Self.nowPlaying + Self.upcoming)
+            let everything = (Self.trending + Self.nowPlaying + Self.upcoming + Self.popular)
                 .filter { seen.insert($0.id).inserted }
             return prepared(everything.filter { $0.title.localizedCaseInsensitiveContains(query) })
         }
@@ -184,6 +192,14 @@
         func imdbID(tmdbID: Int, mediaType: MediaType) async throws -> String? { nil }
 
         func trendingThisWeek() async throws -> [TitleSummary] { prepared(Self.trending) }
+        func popularOnStreaming(providerIDs: Set<Int>) async throws -> [TitleSummary] {
+            guard !providerIDs.isEmpty else { return prepared(Self.popular) }
+            return prepared(
+                Self.popular.filter { title in
+                    (Self.availabilityByTitleID[title.id]?.subscription ?? [])
+                        .contains { providerIDs.contains($0.id) }
+                })
+        }
         func nowPlaying() async throws -> [TitleSummary] { prepared(Self.nowPlaying) }
         func upcoming() async throws -> [TitleSummary] { prepared(Self.upcoming) }
         /// Names for the sample watchlist's titles that are on no shelf.
@@ -223,7 +239,7 @@
                         subscription: [Self.max], rent: [Self.appleTV],
                         buy: [Self.appleTV, WatchProvider(id: 10, name: "Amazon Video")]))
             }
-            let everything = Self.trending + Self.nowPlaying + Self.upcoming
+            let everything = Self.trending + Self.nowPlaying + Self.upcoming + Self.popular
             if let summary = prepared(everything.filter { $0.id == titleID }).first {
                 return TitleDetail(
                     summary: summary, genres: ["Drama"],

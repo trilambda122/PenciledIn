@@ -2,7 +2,7 @@ import PenciledInCore
 import SwiftData
 import SwiftUI
 
-/// Discover: three shelves of titles from TMDB. Selecting a poster adds it to
+/// Discover: shelves of titles from TMDB. Selecting a poster adds it to
 /// the watchlist.
 ///
 /// The watchlist entries come from a SwiftData query, so a title added here,
