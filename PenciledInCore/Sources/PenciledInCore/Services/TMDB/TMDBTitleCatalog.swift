@@ -48,8 +48,13 @@ public struct TMDBTitleCatalog: TitleCatalog {
     public func popularOnStreaming(providerIDs: Set<Int>) async throws -> [TitleSummary] {
         // TMDB lists movies and TV shows separately. Both are asked for at
         // the same time, and both must answer.
-        async let movies = discover(.movie, providerIDs: providerIDs, sortedBy: "popularity.desc")
-        async let shows = discover(.tv, providerIDs: providerIDs, sortedBy: "popularity.desc")
+        let filters = [
+            URLQueryItem(name: "vote_count.gte", value: String(Self.popularMinimumVotes))
+        ]
+        async let movies = discover(
+            .movie, providerIDs: providerIDs, sortedBy: "popularity.desc", filters: filters)
+        async let shows = discover(
+            .tv, providerIDs: providerIDs, sortedBy: "popularity.desc", filters: filters)
         return Self.interleaved(try await movies, try await shows)
     }
 
@@ -128,6 +133,12 @@ public struct TMDBTitleCatalog: TitleCatalog {
     }
 
     // MARK: Requests
+
+    /// The fewest TMDB votes a title needs to be on the popular shelf.
+    /// TMDB's popularity follows recent attention, so without a minimum the
+    /// shelf is led by titles a few dozen people have rated. This also keeps
+    /// a brand-new release off the shelf until it has been rated this often.
+    static let popularMinimumVotes = 300
 
     /// The most providers named in one discover request.
     static let maximumProviders = 20

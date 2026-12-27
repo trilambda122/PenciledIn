@@ -69,8 +69,8 @@ struct TMDBDecodingTests {
 
         // Twenty of each, which the service does not label with a type.
         #expect(results.count == 40)
-        #expect(results[0].id == "movie/1620334")
-        #expect(results[0].title == "Revenge")
+        #expect(results[0].id == "movie/1457866")
+        #expect(results[0].title == "THE FURTHER MIS-ADVENTURES OF CLIFF BOOTH")
         #expect(results[1].id == "tv/224377")
         #expect(results[1].title == "Harry Potter")
         #expect(results[1].releaseYear == 2026)

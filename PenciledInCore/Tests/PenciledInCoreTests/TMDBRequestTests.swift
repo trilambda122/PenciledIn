@@ -52,6 +52,8 @@ struct TMDBRequestTests {
             "language": "en-US", "page": "1", "sort_by": "popularity.desc",
             "include_adult": "false", "watch_region": "US",
             "with_watch_monetization_types": "flatrate",
+            // Titles only a few people have rated are left out.
+            "vote_count.gte": "300",
         ]
         #expect(try queryItems(of: requests[0]) == shared)
         // Daily news, soap and talk shows are left out of the TV list.
