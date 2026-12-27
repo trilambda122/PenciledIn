@@ -87,6 +87,55 @@ struct TMDBRequestTests {
         #expect(providers.split(separator: "|").count == TMDBTitleCatalog.maximumProviders)
     }
 
+    @Test("The best movies of a decade are asked for by first release, best rated first")
+    func topRatedMoviesRequest() async throws {
+        let (catalog, transport) = makeCatalog(body: emptyList)
+
+        _ = try await catalog.topRated(.movie, in: .eighties, providerIDs: [8, 175])
+
+        #expect(await transport.requests.count == 1)
+        let request = try #require(await transport.requests.first)
+        #expect(request.url?.path == "/3/discover/movie")
+        #expect(
+            try queryItems(of: request) == [
+                "language": "en-US", "page": "1", "sort_by": "vote_average.desc",
+                "include_adult": "false", "watch_region": "US",
+                "with_watch_monetization_types": "flatrate", "vote_count.gte": "300",
+                "primary_release_date.gte": "1980-01-01",
+                "primary_release_date.lte": "1989-12-31", "with_watch_providers": "8|175",
+            ])
+    }
+
+    @Test("The best TV shows of a decade are asked for by first air date, without daily shows")
+    func topRatedShowsRequest() async throws {
+        let (catalog, transport) = makeCatalog(body: emptyList)
+
+        _ = try await catalog.topRated(.tv, in: .twenties, providerIDs: [])
+
+        let request = try #require(await transport.requests.first)
+        #expect(request.url?.path == "/3/discover/tv")
+        #expect(
+            try queryItems(of: request) == [
+                "language": "en-US", "page": "1", "sort_by": "vote_average.desc",
+                "include_adult": "false", "watch_region": "US",
+                "with_watch_monetization_types": "flatrate", "vote_count.gte": "300",
+                "first_air_date.gte": "2020-01-01", "first_air_date.lte": "2029-12-31",
+                "without_genres": "10763,10766,10767",
+            ])
+    }
+
+    @Test("Older has an end and no beginning")
+    func topRatedOlderRequest() async throws {
+        let (catalog, transport) = makeCatalog(body: emptyList)
+
+        _ = try await catalog.topRated(.tv, in: .older, providerIDs: [])
+
+        let items = try queryItems(of: try #require(await transport.requests.first))
+        #expect(items["first_air_date.lte"] == "1959-12-31")
+        #expect(items["first_air_date.gte"] == nil)
+        #expect(items["vote_count.gte"] == "25")
+    }
+
     @Test("Now playing and upcoming ask for United States movie lists")
     func movieListRequests() async throws {
         let (catalog, transport) = makeCatalog(body: emptyList)

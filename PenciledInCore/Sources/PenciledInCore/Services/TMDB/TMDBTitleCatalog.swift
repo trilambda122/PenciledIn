@@ -48,9 +48,27 @@ public struct TMDBTitleCatalog: TitleCatalog {
     public func popularOnStreaming(providerIDs: Set<Int>) async throws -> [TitleSummary] {
         // TMDB lists movies and TV shows separately. Both are asked for at
         // the same time, and both must answer.
-        async let movies = discover(.movie, providerIDs: providerIDs)
-        async let shows = discover(.tv, providerIDs: providerIDs)
+        async let movies = discover(.movie, providerIDs: providerIDs, sortedBy: "popularity.desc")
+        async let shows = discover(.tv, providerIDs: providerIDs, sortedBy: "popularity.desc")
         return Self.interleaved(try await movies, try await shows)
+    }
+
+    public func topRated(_ mediaType: MediaType, in decade: Decade, providerIDs: Set<Int>)
+        async throws -> [TitleSummary]
+    {
+        // A movie is dated by its first release, a TV show by its first
+        // episode.
+        let date = mediaType == .movie ? "primary_release_date" : "first_air_date"
+        var filters = [
+            URLQueryItem(
+                name: "vote_count.gte", value: String(decade.minimumVotes(for: mediaType))),
+            URLQueryItem(name: "\(date).lte", value: "\(decade.lastYear)-12-31"),
+        ]
+        if let firstYear = decade.firstYear {
+            filters.append(URLQueryItem(name: "\(date).gte", value: "\(firstYear)-01-01"))
+        }
+        return try await discover(
+            mediaType, providerIDs: providerIDs, sortedBy: "vote_average.desc", filters: filters)
     }
 
     public func nowPlaying() async throws -> [TitleSummary] {
@@ -117,20 +135,24 @@ public struct TMDBTitleCatalog: TitleCatalog {
     /// TMDB's popularity order without being what a watchlist is for.
     private static let dailyShowGenres = "10763,10766,10767"
 
-    /// One page of TMDB's discover list: the most popular titles of one kind
-    /// that a United States subscription includes.
-    private func discover(_ mediaType: MediaType, providerIDs: Set<Int>) async throws
-        -> [TitleSummary]
-    {
-        var query = [
-            Self.language,
-            URLQueryItem(name: "page", value: "1"),
-            URLQueryItem(name: "sort_by", value: "popularity.desc"),
-            URLQueryItem(name: "include_adult", value: "false"),
-            URLQueryItem(name: "watch_region", value: "US"),
-            // "flatrate" is TMDB's word for included with a subscription.
-            URLQueryItem(name: "with_watch_monetization_types", value: "flatrate"),
-        ]
+    /// One page of TMDB's discover list: titles of one kind that a United
+    /// States subscription includes, in the order asked for.
+    private func discover(
+        _ mediaType: MediaType,
+        providerIDs: Set<Int>,
+        sortedBy order: String,
+        filters: [URLQueryItem] = []
+    ) async throws -> [TitleSummary] {
+        var query =
+            [
+                Self.language,
+                URLQueryItem(name: "page", value: "1"),
+                URLQueryItem(name: "sort_by", value: order),
+                URLQueryItem(name: "include_adult", value: "false"),
+                URLQueryItem(name: "watch_region", value: "US"),
+                // "flatrate" is TMDB's word for included with a subscription.
+                URLQueryItem(name: "with_watch_monetization_types", value: "flatrate"),
+            ] + filters
         let providers = providerIDs.filter { $0 > 0 }.sorted().prefix(Self.maximumProviders)
         if !providers.isEmpty {
             // "|" between numbers means any one of them.

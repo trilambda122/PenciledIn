@@ -284,8 +284,9 @@ extension AppUITests {
             // The first title on the first shelf. See `SampleTitleCatalog`.
             let card = app.buttons["discover-popularOnStreaming-movie/9401"]
             try #require(card.waitForExistence(timeout: 10))
-            // One press down reaches the filter row and a second the first
-            // shelf; a third would reach the next shelf.
+            // Two presses down pass the service and decade rows and a third
+            // reaches the first shelf; a fourth would reach the next shelf.
+            remote.press(.down)
             remote.press(.down)
             remote.press(.down)
             try #require(moveFocus(to: card, pressing: [.left], limit: 8))
@@ -339,6 +340,64 @@ extension AppUITests {
             #expect(trending.waitForExistence(timeout: 5))
         }
 
+        @Test func filteringDiscoverByDecadeAndService() throws {
+            try launch()
+            defer { app.terminate() }
+            try showTab("Discover")
+
+            let popular = app.buttons["discover-popularOnStreaming-movie/9401"]
+            try #require(popular.waitForExistence(timeout: 10))
+            #expect(app.buttons["discover-decade-any"].isSelected)
+
+            // Two presses down from the tab bar reach the decade row.
+            let aughts = app.buttons["discover-decade-2000s"]
+            remote.press(.down)
+            remote.press(.down)
+            try #require(moveFocus(to: aughts, pressing: [.right, .left], limit: 10))
+            remote.press(.select)
+
+            // See `SampleTitleCatalog`: of the 2000s titles, The Matrix
+            // Reloaded is on HBO Max, Breaking Bad on Netflix, and Threat
+            // Matrix on Hulu and Netflix.
+            let reloaded = app.buttons["discover-topRatedMovies-movie/604"]
+            let breakingBad = app.buttons["discover-topRatedShows-tv/1396"]
+            let threatMatrix = app.buttons["discover-topRatedShows-tv/711"]
+            let movieHeading = app.staticTexts["discover-topRatedMovies-heading"]
+            let showHeading = app.staticTexts["discover-topRatedShows-heading"]
+            try #require(reloaded.waitForExistence(timeout: 5))
+            #expect(breakingBad.exists)
+            #expect(threatMatrix.exists)
+            #expect(!popular.exists)
+            #expect(movieHeading.label == "Top-rated 2000s movies")
+            #expect(showHeading.label == "Top-rated 2000s TV shows")
+            #expect(aughts.isSelected)
+            // A title from another decade is not there.
+            #expect(!app.buttons["discover-topRatedMovies-movie/603"].exists)
+
+            // One press up reaches the service row. Both filters apply.
+            let hulu = app.buttons["discover-filter-service-hulu"]
+            remote.press(.up)
+            try #require(moveFocus(to: hulu, pressing: [.right, .left], limit: 10))
+            remote.press(.select)
+
+            #expect(breakingBad.waitForNonExistence(timeout: 5))
+            #expect(threatMatrix.exists)
+            #expect(!reloaded.exists)
+            #expect(movieHeading.label == "Top-rated 2000s movies on Hulu")
+            #expect(showHeading.label == "Top-rated 2000s TV shows on Hulu")
+            #expect(app.staticTexts["Nothing to show here right now."].exists)
+            #expect(aughts.isSelected)
+
+            // Any decade leaves the service filter on its own again.
+            let any = app.buttons["discover-decade-any"]
+            remote.press(.down)
+            try #require(moveFocus(to: any, pressing: [.left, .right], limit: 10))
+            remote.press(.select)
+            #expect(app.buttons["discover-popularOnStreaming-tv/9004"].waitForExistence(timeout: 5))
+            #expect(!threatMatrix.exists)
+            #expect(hulu.isSelected)
+        }
+
         @Test func openingDetailsFromDiscover() throws {
             try launch()
             defer { app.terminate() }
@@ -346,6 +405,7 @@ extension AppUITests {
 
             let card = app.buttons["discover-popularOnStreaming-movie/9401"]
             try #require(card.waitForExistence(timeout: 10))
+            remote.press(.down)
             remote.press(.down)
             remote.press(.down)
             try #require(moveFocus(to: card, pressing: [.left], limit: 8))

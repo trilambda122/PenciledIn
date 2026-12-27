@@ -8,6 +8,8 @@ actor FakeBrowseCatalog: TitleCatalog {
     enum Call: Hashable {
         /// Popular on streaming, with the provider numbers asked for.
         case popular(Set<Int>)
+        /// The best of a decade, with the provider numbers asked for.
+        case topRated(MediaType, Decade, Set<Int>)
         case trending
         case nowPlaying
         case upcoming
@@ -18,12 +20,17 @@ actor FakeBrowseCatalog: TitleCatalog {
     /// The answer to a popular-on-streaming request with no answer of its
     /// own in `shelves`.
     private var popular: [TitleSummary]
+    /// The answers to best-of-a-decade requests with no answer of their own
+    /// in `shelves`, whatever the decade and services.
+    private var topRated: [MediaType: [TitleSummary]]
     private var searchResults: [String: [TitleSummary]]
     private var failing: Set<Call>
     private(set) var calls: [Call] = []
 
     init(
         popular: [TitleSummary] = [],
+        topRatedMovies: [TitleSummary] = [],
+        topRatedShows: [TitleSummary] = [],
         trending: [TitleSummary] = [],
         nowPlaying: [TitleSummary] = [],
         upcoming: [TitleSummary] = [],
@@ -32,6 +39,7 @@ actor FakeBrowseCatalog: TitleCatalog {
     ) {
         self.shelves = [.trending: trending, .nowPlaying: nowPlaying, .upcoming: upcoming]
         self.popular = popular
+        self.topRated = [.movie: topRatedMovies, .tv: topRatedShows]
         self.searchResults = searchResults
         self.failing = failing
     }
@@ -71,6 +79,9 @@ actor FakeBrowseCatalog: TitleCatalog {
         if case .search(let query) = call {
             return searchResults[query] ?? []
         }
+        if case .topRated(let mediaType, _, _) = call {
+            return shelves[call] ?? topRated[mediaType] ?? []
+        }
         if case .popular = call {
             return shelves[call] ?? popular
         }
@@ -83,6 +94,11 @@ actor FakeBrowseCatalog: TitleCatalog {
     func trendingThisWeek() async throws -> [TitleSummary] { try await answer(.trending) }
     func popularOnStreaming(providerIDs: Set<Int>) async throws -> [TitleSummary] {
         try await answer(.popular(providerIDs))
+    }
+    func topRated(_ mediaType: MediaType, in decade: Decade, providerIDs: Set<Int>)
+        async throws -> [TitleSummary]
+    {
+        try await answer(.topRated(mediaType, decade, providerIDs))
     }
     func nowPlaying() async throws -> [TitleSummary] { try await answer(.nowPlaying) }
     func upcoming() async throws -> [TitleSummary] { try await answer(.upcoming) }

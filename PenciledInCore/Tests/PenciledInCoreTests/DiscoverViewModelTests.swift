@@ -34,9 +34,9 @@ struct DiscoverViewModelTests {
     @Test("Four shelves, what can be streamed now first")
     func shelfOrder() {
         #expect(
-            DiscoverShelf.allCases == [.popularOnStreaming, .trending, .nowPlaying, .comingSoon])
+            DiscoverShelf.standard == [.popularOnStreaming, .trending, .nowPlaying, .comingSoon])
         #expect(
-            DiscoverShelf.allCases.map(\.title) == [
+            DiscoverShelf.standard.map(\.title) == [
                 "Popular on streaming", "Trending this week", "Now playing in theaters",
                 "Coming soon",
             ])
@@ -45,7 +45,7 @@ struct DiscoverViewModelTests {
     @Test("Every shelf shows placeholders before anything loads")
     func startsLoading() {
         let viewModel = viewModel(FakeBrowseCatalog())
-        for shelf in DiscoverShelf.allCases {
+        for shelf in DiscoverShelf.standard {
             #expect(viewModel.content(for: shelf) == .loading)
         }
     }
@@ -108,7 +108,8 @@ struct DiscoverViewModelTests {
     func startsOnAll() {
         let viewModel = viewModel(FakeBrowseCatalog())
         #expect(viewModel.filter == .all)
-        #expect(viewModel.visibleShelves == DiscoverShelf.allCases)
+        #expect(viewModel.decade == nil)
+        #expect(viewModel.visibleShelves == DiscoverShelf.standard)
         #expect(viewModel.title(for: .popularOnStreaming) == "Popular on streaming")
     }
 
@@ -232,6 +233,177 @@ struct DiscoverViewModelTests {
         #expect(viewModel.content(for: .popularOnStreaming) == .empty)
         #expect(
             viewModel.emptyMessage(for: .popularOnStreaming) == "Nothing to show here right now.")
+    }
+
+    // MARK: Decade
+
+    @Test("The decades run from the newest back to everything before 1960")
+    func decades() {
+        #expect(
+            Decade.allCases.map(\.title)
+                == ["2020s", "2010s", "2000s", "90s", "80s", "70s", "60s", "Older"])
+        #expect(Decade.eighties.firstYear == 1980)
+        #expect(Decade.eighties.lastYear == 1989)
+        #expect(Decade.older.firstYear == nil)
+        #expect(Decade.older.lastYear == 1959)
+        #expect(Decade.eighties.contains(year: 1980) && Decade.eighties.contains(year: 1989))
+        #expect(!Decade.eighties.contains(year: 1979) && !Decade.eighties.contains(year: 1990))
+        #expect(Decade.older.contains(year: 1927) && !Decade.older.contains(year: 1960))
+        // Every year belongs to exactly one decade.
+        for year in 1900...2029 {
+            #expect(Decade.allCases.count { $0.contains(year: year) } == 1)
+        }
+    }
+
+    @Test("Older titles and TV shows need fewer votes to be listed")
+    func minimumVotes() {
+        #expect(Decade.twenties.minimumVotes(for: .movie) == 1_000)
+        #expect(Decade.aughts.minimumVotes(for: .tv) == 300)
+        #expect(Decade.eighties.minimumVotes(for: .movie) == 300)
+        #expect(Decade.eighties.minimumVotes(for: .tv) == 100)
+        #expect(Decade.sixties.minimumVotes(for: .tv) == 25)
+        #expect(Decade.older.minimumVotes(for: .movie) == 300)
+        for decade in Decade.allCases {
+            #expect(decade.minimumVotes(for: .tv) < decade.minimumVotes(for: .movie))
+        }
+    }
+
+    private func decadeCatalog() -> FakeBrowseCatalog {
+        FakeBrowseCatalog(
+            popular: [SampleTitles.breakingBad],
+            topRatedMovies: [SampleTitles.matrix, SampleTitles.reloaded],
+            topRatedShows: [SampleTitles.breakingBad])
+    }
+
+    @Test("A decade shows its best movies and its best TV shows, and nothing else")
+    func decadeShelves() async {
+        let catalog = decadeCatalog()
+        let viewModel = viewModel(catalog)
+        viewModel.decade = .eighties
+        await viewModel.load()
+
+        #expect(viewModel.visibleShelves == [.topRatedMovies, .topRatedShows])
+        #expect(viewModel.title(for: .topRatedMovies) == "Top-rated 80s movies")
+        #expect(viewModel.title(for: .topRatedShows) == "Top-rated 80s TV shows")
+        #expect(
+            viewModel.content(for: .topRatedMovies)
+                == .loaded([SampleTitles.matrix, SampleTitles.reloaded]))
+        #expect(viewModel.content(for: .topRatedShows) == .loaded([SampleTitles.breakingBad]))
+        // Any subscription service, and no other shelf is asked for.
+        #expect(
+            await Set(catalog.calls)
+                == [.topRated(.movie, .eighties, []), .topRated(.tv, .eighties, [])])
+        #expect(await catalog.calls.count == 2)
+    }
+
+    @Test("A decade and a service apply together")
+    func decadeAndService() async throws {
+        let catalog = decadeCatalog()
+        await catalog.setShelf(
+            .topRated(.tv, .nineties, [8, 175, 1796]), to: [SampleTitles.undated])
+        let viewModel = viewModel(catalog)
+        viewModel.decade = .nineties
+        viewModel.filter = .service(try netflix)
+        await viewModel.load()
+
+        #expect(viewModel.visibleShelves == [.topRatedMovies, .topRatedShows])
+        #expect(viewModel.title(for: .topRatedMovies) == "Top-rated 90s movies on Netflix")
+        #expect(viewModel.title(for: .topRatedShows) == "Top-rated 90s TV shows on Netflix")
+        #expect(viewModel.content(for: .topRatedShows) == .loaded([SampleTitles.undated]))
+        #expect(
+            await Set(catalog.calls) == [
+                .topRated(.movie, .nineties, [8, 175, 1796]),
+                .topRated(.tv, .nineties, [8, 175, 1796]),
+            ])
+    }
+
+    @Test("A decade under My Services looks on the household's services")
+    func decadeAndMyServices() async throws {
+        try fixture.store.setSubscribedProviderIDs([15])
+        let catalog = decadeCatalog()
+        let viewModel = viewModel(catalog)
+        viewModel.decade = .older
+        viewModel.filter = .myServices
+        await viewModel.load()
+
+        #expect(
+            viewModel.title(for: .topRatedMovies) == "Top-rated movies before 1960 on my services")
+        #expect(
+            viewModel.title(for: .topRatedShows) == "Top-rated TV shows before 1960 on my services")
+        #expect(
+            await Set(catalog.calls)
+                == [.topRated(.movie, .older, [15]), .topRated(.tv, .older, [15])])
+    }
+
+    @Test("A decade under My Services with no services chosen asks for nothing")
+    func decadeWithNoServicesChosen() async {
+        let catalog = decadeCatalog()
+        let viewModel = viewModel(catalog)
+        viewModel.decade = .seventies
+        viewModel.filter = .myServices
+        await viewModel.load()
+
+        for shelf in DiscoverShelf.ofADecade {
+            #expect(viewModel.content(for: shelf) == .empty)
+            #expect(
+                viewModel.emptyMessage(for: shelf)
+                    == "Pick the services you subscribe to in Settings.")
+        }
+        #expect(await catalog.calls.isEmpty)
+    }
+
+    @Test("Going back to Any brings the usual shelves back")
+    func decadeCleared() async {
+        let catalog = decadeCatalog()
+        let viewModel = viewModel(catalog)
+        await viewModel.load()
+        viewModel.decade = .eighties
+        await viewModel.load()
+        viewModel.decade = nil
+        await viewModel.load()
+
+        #expect(viewModel.visibleShelves == DiscoverShelf.standard)
+        #expect(viewModel.title(for: .popularOnStreaming) == "Popular on streaming")
+        #expect(viewModel.content(for: .popularOnStreaming) == .loaded([SampleTitles.breakingBad]))
+        // Four shelves, two for the decade, and nothing fetched twice.
+        #expect(await catalog.calls.count == 6)
+    }
+
+    @Test("Each decade is fetched once, and another decade starts with placeholders")
+    func decadesAreKept() async {
+        let catalog = decadeCatalog()
+        let viewModel = viewModel(catalog)
+        viewModel.decade = .eighties
+        await viewModel.load()
+
+        viewModel.decade = .seventies
+        #expect(viewModel.content(for: .topRatedMovies) == .loading)
+        await viewModel.load()
+        viewModel.decade = .eighties
+        await viewModel.load()
+
+        #expect(await catalog.calls.count == 4)
+        #expect(await catalog.count(of: .topRated(.movie, .eighties, [])) == 1)
+    }
+
+    @Test("One of a decade's shelves can fail, be retried, or be empty on its own")
+    func decadeShelfStates() async {
+        let catalog = decadeCatalog()
+        await catalog.fail(.topRated(.movie, .sixties, []))
+        await catalog.setShelf(.topRated(.tv, .sixties, []), to: [])
+        let viewModel = viewModel(catalog)
+        viewModel.decade = .sixties
+        await viewModel.load()
+
+        #expect(viewModel.content(for: .topRatedMovies) == .failed)
+        #expect(viewModel.content(for: .topRatedShows) == .empty)
+        #expect(viewModel.emptyMessage(for: .topRatedShows) == "Nothing to show here right now.")
+
+        await catalog.stopFailing(.topRated(.movie, .sixties, []))
+        await viewModel.retry(.topRatedMovies)
+        #expect(
+            viewModel.content(for: .topRatedMovies)
+                == .loaded([SampleTitles.matrix, SampleTitles.reloaded]))
     }
 
     // MARK: Failure

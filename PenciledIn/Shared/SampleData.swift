@@ -200,6 +200,21 @@
                         .contains { providerIDs.contains($0.id) }
                 })
         }
+        /// The sample titles of that kind and decade that a subscription
+        /// includes, in the popular shelf's order.
+        func topRated(_ mediaType: MediaType, in decade: Decade, providerIDs: Set<Int>)
+            async throws -> [TitleSummary]
+        {
+            prepared(
+                Self.popular.filter { title in
+                    guard title.mediaType == mediaType,
+                        let year = title.releaseYear, decade.contains(year: year)
+                    else { return false }
+                    let services = Self.availabilityByTitleID[title.id]?.subscription ?? []
+                    return providerIDs.isEmpty
+                        || services.contains { providerIDs.contains($0.id) }
+                })
+        }
         func nowPlaying() async throws -> [TitleSummary] { prepared(Self.nowPlaying) }
         func upcoming() async throws -> [TitleSummary] { prepared(Self.upcoming) }
         /// Names for the sample watchlist's titles that are on no shelf.

@@ -84,7 +84,8 @@ func json(_ object: Any) throws -> Data {
 
 /// Every call the catalog offers, so one test can run against all of them.
 enum CatalogCall: String, CaseIterable, Sendable, CustomTestStringConvertible {
-    case search, trendingThisWeek, popularOnStreaming, nowPlaying, upcoming
+    case search, trendingThisWeek, popularOnStreaming, topRatedMovies, topRatedShows
+    case nowPlaying, upcoming
     case movieDetail, tvDetail
     case movieAvailability, tvAvailability
     case movieIMDbID, tvIMDbID
@@ -95,6 +96,7 @@ enum CatalogCall: String, CaseIterable, Sendable, CustomTestStringConvertible {
     var isList: Bool {
         switch self {
         case .search, .trendingThisWeek, .popularOnStreaming, .nowPlaying, .upcoming: true
+        case .topRatedMovies, .topRatedShows: true
         case .movieDetail, .tvDetail, .movieAvailability, .tvAvailability: false
         case .movieIMDbID, .tvIMDbID: false
         }
@@ -113,6 +115,9 @@ enum CatalogCall: String, CaseIterable, Sendable, CustomTestStringConvertible {
         case .search: _ = try await catalog.search("matrix")
         case .trendingThisWeek: _ = try await catalog.trendingThisWeek()
         case .popularOnStreaming: _ = try await catalog.popularOnStreaming(providerIDs: [8])
+        case .topRatedMovies:
+            _ = try await catalog.topRated(.movie, in: .eighties, providerIDs: [8])
+        case .topRatedShows: _ = try await catalog.topRated(.tv, in: .older, providerIDs: [])
         case .nowPlaying: _ = try await catalog.nowPlaying()
         case .upcoming: _ = try await catalog.upcoming()
         case .movieDetail: _ = try await catalog.detail(tmdbID: 603, mediaType: .movie)

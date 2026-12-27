@@ -95,6 +95,25 @@ struct TMDBDecodingTests {
         }
     }
 
+    @Test("The best of a decade returns titles of the kind asked for, in the service's order")
+    func topRated() async throws {
+        let (movies, _) = makeCatalog(body: try Fixture.tmdb("discover-movie-1980s"))
+        let films = try await movies.topRated(.movie, in: .eighties, providerIDs: [])
+        #expect(films.count == 20)
+        #expect(films.first?.id == "movie/12477")
+        #expect(films.first?.title == "Grave of the Fireflies")
+        #expect(films[1].title == "The Empire Strikes Back")
+        #expect(films.allSatisfy { $0.mediaType == .movie })
+        #expect(films.allSatisfy { $0.releaseYear.map(Decade.eighties.contains(year:)) == true })
+
+        let (shows, _) = makeCatalog(body: try Fixture.tmdb("discover-tv-1980s"))
+        let series = try await shows.topRated(.tv, in: .eighties, providerIDs: [])
+        #expect(series.count == 20)
+        #expect(series.first?.id == "tv/57706")
+        #expect(series.allSatisfy { $0.mediaType == .tv })
+        #expect(series.allSatisfy { $0.releaseYear.map(Decade.eighties.contains(year:)) == true })
+    }
+
     @Test("Mixing two lists keeps each one's order and stops at the list limit")
     func interleaving() {
         func titles(_ mediaType: MediaType, _ count: Int) -> [TitleSummary] {

@@ -8,6 +8,17 @@ public enum DiscoverShelf: String, CaseIterable, Identifiable, Sendable {
     case trending
     case nowPlaying
     case comingSoon
+    /// The best-rated movies of the selected decade.
+    case topRatedMovies
+    /// The best-rated TV shows of the selected decade.
+    case topRatedShows
+
+    /// The shelves shown when no decade is selected.
+    public static let standard: [DiscoverShelf] = [
+        .popularOnStreaming, .trending, .nowPlaying, .comingSoon,
+    ]
+    /// The shelves shown for a decade.
+    public static let ofADecade: [DiscoverShelf] = [.topRatedMovies, .topRatedShows]
 
     public var id: Self { self }
 
@@ -17,6 +28,8 @@ public enum DiscoverShelf: String, CaseIterable, Identifiable, Sendable {
         case .trending: "Trending this week"
         case .nowPlaying: "Now playing in theaters"
         case .comingSoon: "Coming soon"
+        case .topRatedMovies: "Top-rated movies"
+        case .topRatedShows: "Top-rated TV shows"
         }
     }
 }
@@ -82,6 +95,9 @@ public final class DiscoverViewModel: TitleBrowsing {
     /// The selected filter. It lasts until the app is closed; it is not
     /// saved. Call `load()` after changing it.
     public var filter: DiscoverFilter = .all
+    /// The selected decade, or `nil` for any. Like the filter, it is not
+    /// saved. Call `load()` after changing it.
+    public var decade: Decade?
     /// The TMDB provider identifiers of the household's services, as of the
     /// last `load()`.
     public private(set) var subscribedProviderIDs: Set<Int> = []
@@ -92,6 +108,8 @@ public final class DiscoverViewModel: TitleBrowsing {
         /// Popular on streaming, on the services with these TMDB provider
         /// identifiers. Empty means any subscription service.
         case popular(Set<Int>)
+        /// The best of a decade, on the services with these identifiers.
+        case topRated(MediaType, Decade, Set<Int>)
         case trending
         case nowPlaying
         case comingSoon
@@ -121,22 +139,41 @@ public final class DiscoverViewModel: TitleBrowsing {
 
     // MARK: What is shown
 
-    /// The shelves on screen. Only "Popular on streaming" can be narrowed to
-    /// a service, so under any filter but All it is the only shelf: trending
-    /// cannot be filtered, and the theatrical shelves are on no service.
+    /// The shelves on screen.
+    ///
+    /// A decade shows its best movies and its best TV shows, on the selected
+    /// services. With no decade, only "Popular on streaming" can be narrowed
+    /// to a service, so under any filter but All it is the only shelf:
+    /// trending cannot be filtered, and the theatrical shelves are on no
+    /// service.
     public var visibleShelves: [DiscoverShelf] {
-        filter == .all ? DiscoverShelf.allCases : [.popularOnStreaming]
+        if decade != nil { return DiscoverShelf.ofADecade }
+        return filter == .all ? DiscoverShelf.standard : [.popularOnStreaming]
     }
 
-    /// The heading of a shelf, which names the filter on the popular shelf:
-    /// "Popular on Netflix".
+    /// The heading of a shelf, which names the decade and the service it is
+    /// narrowed to: "Popular on Netflix", "Top-rated 80s movies on Netflix".
     public func title(for shelf: DiscoverShelf) -> String {
-        guard shelf == .popularOnStreaming else { return shelf.title }
-        switch filter {
-        case .all: return shelf.title
-        case .myServices: return "Popular on my services"
-        case .service(let service): return "Popular on \(service.name)"
+        let service: String? =
+            switch filter {
+            case .all: nil
+            case .myServices: "my services"
+            case .service(let service): service.name
+            }
+        let kind: String
+        switch shelf {
+        case .trending, .nowPlaying, .comingSoon:
+            return shelf.title
+        case .popularOnStreaming:
+            return service.map { "Popular on \($0)" } ?? shelf.title
+        case .topRatedMovies: kind = "movies"
+        case .topRatedShows: kind = "TV shows"
         }
+        guard let decade else { return shelf.title }
+        let heading =
+            decade == .older
+            ? "Top-rated \(kind) before 1960" : "Top-rated \(decade.title) \(kind)"
+        return service.map { "\(heading) on \($0)" } ?? heading
     }
 
     public func content(for shelf: DiscoverShelf) -> ShelfContent {
@@ -150,22 +187,31 @@ public final class DiscoverViewModel: TitleBrowsing {
         source(of: shelf) == nil ? Self.noServicesMessage : Self.emptyMessage
     }
 
-    /// Where a shelf's titles come from under the selected filter. `nil`
-    /// when there is nothing to ask for.
+    /// The services the selected filter narrows to, as TMDB provider
+    /// identifiers. Empty means any subscription service. `nil` when there
+    /// is nothing to ask for: My Services with no services chosen.
+    private var filterProviderIDs: Set<Int>? {
+        switch filter {
+        case .all: []
+        // Never fall back to every service: that would show titles the
+        // household cannot watch under a label that says it can.
+        case .myServices: subscribedProviderIDs.isEmpty ? nil : subscribedProviderIDs
+        case .service(let service): service.tmdbProviderIDs
+        }
+    }
+
+    /// Where a shelf's titles come from under the selected filter and
+    /// decade. `nil` when there is nothing to ask for.
     private func source(of shelf: DiscoverShelf) -> Source? {
         switch shelf {
         case .trending: return .trending
         case .nowPlaying: return .nowPlaying
         case .comingSoon: return .comingSoon
         case .popularOnStreaming:
-            switch filter {
-            case .all: return .popular([])
-            case .myServices:
-                // Never fall back to every service: that would show titles
-                // the household cannot watch under a label that says it can.
-                return subscribedProviderIDs.isEmpty ? nil : .popular(subscribedProviderIDs)
-            case .service(let service): return .popular(service.tmdbProviderIDs)
-            }
+            return filterProviderIDs.map { .popular($0) }
+        case .topRatedMovies, .topRatedShows:
+            guard let decade, let providerIDs = filterProviderIDs else { return nil }
+            return .topRated(shelf == .topRatedMovies ? .movie : .tv, decade, providerIDs)
         }
     }
 
@@ -173,8 +219,8 @@ public final class DiscoverViewModel: TitleBrowsing {
 
     /// Fetches every visible shelf that has nothing to show, failed last
     /// time, or whose titles are more than an hour old. Call it each time
-    /// the screen appears, and when the filter or the household's services
-    /// change.
+    /// the screen appears, and when the filter, the decade or the
+    /// household's services change.
     ///
     /// The shelves load at the same time and each fills in as it arrives. A
     /// shelf that fails does not hold up the others. What was fetched under
@@ -215,6 +261,9 @@ public final class DiscoverViewModel: TitleBrowsing {
                     switch source {
                     case .popular(let providerIDs):
                         titles = try? await catalog.popularOnStreaming(providerIDs: providerIDs)
+                    case .topRated(let mediaType, let decade, let providerIDs):
+                        titles = try? await catalog.topRated(
+                            mediaType, in: decade, providerIDs: providerIDs)
                     case .trending: titles = try? await catalog.trendingThisWeek()
                     case .nowPlaying: titles = try? await catalog.nowPlaying()
                     case .comingSoon: titles = try? await catalog.upcoming()

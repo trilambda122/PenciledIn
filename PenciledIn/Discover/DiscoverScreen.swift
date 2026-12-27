@@ -3,7 +3,7 @@ import SwiftData
 import SwiftUI
 
 /// Discover: shelves of titles from TMDB, under a row of streaming service
-/// filters. Selecting a poster adds it to the watchlist.
+/// filters and a row of decades. Selecting a poster adds it to the watchlist.
 ///
 /// The view model decides which shelves a filter leaves on screen.
 ///
@@ -45,11 +45,13 @@ struct DiscoverScreen: View {
         .scrollClipDisabled()
         .ignoresSafeArea(edges: .horizontal)
         .background(Palette.background.ignoresSafeArea())
-        // Runs when the screen appears, when another filter is selected, and
-        // when the household's services change, here or on another Apple TV.
+        // Runs when the screen appears, when another filter or decade is
+        // selected, and when the household's services change, here or on
+        // another Apple TV.
         .task(
             id: Refresh(
-                filterID: viewModel.filter.id, services: serviceSelections.map(\.dateModified))
+                filterID: viewModel.filter.id, decade: viewModel.decade,
+                services: serviceSelections.map(\.dateModified))
         ) {
             await viewModel.load()
         }
@@ -59,6 +61,7 @@ struct DiscoverScreen: View {
     /// What makes the shelves load again.
     private struct Refresh: Equatable {
         let filterID: String
+        let decade: Decade?
         let services: [Date]
     }
 
@@ -105,32 +108,87 @@ struct DiscoverScreen: View {
     }
 }
 
-/// The filters across the top of Discover: All, My Services, then one per
-/// streaming service. The selected one is circled by hand.
+/// The filters across the top of Discover. The first row is the streaming
+/// services: All, My Services, then one per service. The second is the
+/// decades: Any, then each decade back to everything before 1960. One is
+/// selected in each row, circled by hand, and both apply together.
 struct DiscoverFilterBar: View {
     let viewModel: DiscoverViewModel
     let sideMargin: CGFloat
 
     var body: some View {
-        // The row scrolls, so it still works if services are added or the
+        VStack(alignment: .leading, spacing: 0) {
+            FilterChipRow(chips: serviceChips, sideMargin: sideMargin)
+            FilterChipRow(chips: decadeChips, sideMargin: sideMargin)
+        }
+    }
+
+    private var serviceChips: [FilterChip] {
+        DiscoverFilter.choices.map { filter in
+            FilterChip(
+                id: "discover-filter-\(filter.id)", title: filter.title, spokenTitle: nil,
+                isSelected: viewModel.filter == filter
+            ) {
+                viewModel.filter = filter
+            }
+        }
+    }
+
+    private var decadeChips: [FilterChip] {
+        let any = FilterChip(
+            id: "discover-decade-any", title: "Any", spokenTitle: "Any decade",
+            isSelected: viewModel.decade == nil
+        ) {
+            viewModel.decade = nil
+        }
+        return [any]
+            + Decade.allCases.map { decade in
+                FilterChip(
+                    id: "discover-decade-\(decade.id)", title: decade.title,
+                    spokenTitle: decade == .older ? "Before 1960" : nil,
+                    isSelected: viewModel.decade == decade
+                ) {
+                    viewModel.decade = decade
+                }
+            }
+    }
+}
+
+/// One filter in a row of them.
+private struct FilterChip: Identifiable {
+    /// Also the accessibility identifier.
+    let id: String
+    let title: String
+    /// What VoiceOver says when the title alone would not be clear.
+    let spokenTitle: String?
+    let isSelected: Bool
+    let select: () -> Void
+}
+
+/// A row of filters, of which one is selected.
+private struct FilterChipRow: View {
+    let chips: [FilterChip]
+    let sideMargin: CGFloat
+
+    var body: some View {
+        // The row scrolls, so it still works if filters are added or the
         // text is larger than the screen is wide.
         ScrollView(.horizontal) {
             HStack(spacing: 10) {
-                ForEach(DiscoverFilter.choices) { filter in
-                    Button(filter.title) {
-                        viewModel.filter = filter
-                    }
-                    .buttonStyle(FilterButtonStyle(isSelected: viewModel.filter == filter))
-                    .accessibilityAddTraits(viewModel.filter == filter ? .isSelected : [])
-                    .accessibilityIdentifier("discover-filter-\(filter.id)")
+                ForEach(chips) { chip in
+                    Button(chip.title, action: chip.select)
+                        .buttonStyle(FilterButtonStyle(isSelected: chip.isSelected))
+                        .accessibilityLabel(chip.spokenTitle ?? chip.title)
+                        .accessibilityAddTraits(chip.isSelected ? .isSelected : [])
+                        .accessibilityIdentifier(chip.id)
                 }
             }
             .padding(.horizontal, sideMargin)
             // Room for the pencil circle and the focus underline.
-            .padding(.vertical, 16)
+            .padding(.vertical, 14)
         }
         .scrollClipDisabled()
-        // Up from any poster reaches the filters.
+        // Up from any poster, or from the row below, reaches this row.
         .focusSection()
     }
 }
