@@ -76,6 +76,14 @@ public struct TMDBTitleCatalog: TitleCatalog {
         if let firstYear = decade.firstYear {
             filters.append(URLQueryItem(name: "\(date).gte", value: "\(firstYear)-01-01"))
         }
+        // Sorted by rating, a decade's shelves fill with titles made in
+        // other languages. Only titles made in English are asked for, from
+        // any country. Animation is the exception: much of the best of it is
+        // Japanese.
+        if genre != .animation {
+            filters.append(
+                URLQueryItem(name: "with_original_language", value: Self.shelfLanguage))
+        }
         return try await discover(
             mediaType, providerIDs: providerIDs, sortedBy: "vote_average.desc", filters: filters,
             // Animation has its own shelf. On any other it would lead, as
@@ -146,6 +154,9 @@ public struct TMDBTitleCatalog: TitleCatalog {
     /// shelf is led by titles a few dozen people have rated. This also keeps
     /// a brand-new release off the shelf until it has been rated this often.
     static let popularMinimumVotes = 300
+
+    /// The language a title on a decade's shelf was made in.
+    static let shelfLanguage = "en"
 
     /// The most providers named in one discover request.
     static let maximumProviders = 20

@@ -108,6 +108,8 @@ struct TMDBRequestTests {
                 "primary_release_date.lte": "1989-12-31", "with_watch_providers": "8|175",
                 // Science Fiction or Fantasy, and not animated.
                 "with_genres": "878|14", "without_genres": "16",
+                // Made in English.
+                "with_original_language": "en",
             ])
     }
 
@@ -127,6 +129,7 @@ struct TMDBRequestTests {
                 "first_air_date.gte": "2020-01-01", "first_air_date.lte": "2029-12-31",
                 // Comedy, without daily shows and without animation.
                 "with_genres": "35", "without_genres": "10763,10766,10767,16",
+                "with_original_language": "en",
             ])
     }
 
@@ -142,9 +145,12 @@ struct TMDBRequestTests {
         let shows = try queryItems(of: requests[0])
         #expect(shows["with_genres"] == "16")
         #expect(shows["without_genres"] == "10763,10766,10767")
+        // Animation in any language: much of the best of it is Japanese.
+        #expect(shows["with_original_language"] == nil)
         let movies = try queryItems(of: requests[1])
         #expect(movies["with_genres"] == "16")
         #expect(movies["without_genres"] == nil)
+        #expect(movies["with_original_language"] == nil)
         // The popular shelf is not split by genre and keeps its animation.
         for request in requests.dropFirst(2) {
             let items = try queryItems(of: request)
