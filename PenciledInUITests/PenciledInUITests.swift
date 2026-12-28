@@ -348,6 +348,8 @@ extension AppUITests {
             let popular = app.buttons["discover-popularOnStreaming-movie/9401"]
             try #require(popular.waitForExistence(timeout: 10))
             #expect(app.buttons["discover-decade-any"].isSelected)
+            // TV shows or movies is offered only for a decade.
+            #expect(!app.buttons["discover-kind-tv"].exists)
 
             // Two presses down from the tab bar reach the decade row.
             let aughts = app.buttons["discover-decade-2000s"]
@@ -356,45 +358,65 @@ extension AppUITests {
             try #require(moveFocus(to: aughts, pressing: [.right, .left], limit: 10))
             remote.press(.select)
 
-            // See `SampleTitleCatalog`: of the 2000s titles, The Matrix
-            // Reloaded is on HBO Max, Breaking Bad on Netflix, and Threat
-            // Matrix on Hulu and Netflix.
-            let reloaded = app.buttons["discover-topRatedMovies-movie/604"]
-            let breakingBad = app.buttons["discover-topRatedShows-tv/1396"]
-            let threatMatrix = app.buttons["discover-topRatedShows-tv/711"]
-            let movieHeading = app.staticTexts["discover-topRatedMovies-heading"]
-            let showHeading = app.staticTexts["discover-topRatedShows-heading"]
-            try #require(reloaded.waitForExistence(timeout: 5))
-            #expect(breakingBad.exists)
-            #expect(threatMatrix.exists)
+            // See `SampleTitleCatalog`. Of the 2000s TV shows, Breaking Bad
+            // is a crime drama on Netflix and Threat Matrix an action drama
+            // on Hulu and Netflix. The one 2000s movie, The Matrix Reloaded,
+            // is science fiction and action on HBO Max.
+            let dramaHeading = app.staticTexts["discover-topRated-drama-heading"]
+            let crimeHeading = app.staticTexts["discover-topRated-crime-heading"]
+            let breakingBadDrama = app.buttons["discover-topRated-drama-tv/1396"]
+            let threatMatrixDrama = app.buttons["discover-topRated-drama-tv/711"]
+            try #require(breakingBadDrama.waitForExistence(timeout: 5))
+            #expect(threatMatrixDrama.exists)
+            #expect(app.buttons["discover-topRated-crime-tv/1396"].exists)
+            #expect(app.buttons["discover-topRated-actionAdventure-tv/711"].exists)
+            #expect(dramaHeading.label == "Drama, 2000s TV shows")
+            #expect(crimeHeading.exists)
+            // A genre with nothing has no shelf, and the usual shelves are gone.
+            #expect(!app.staticTexts["discover-topRated-comedy-heading"].exists)
+            #expect(!app.staticTexts["discover-topRated-animation-heading"].exists)
             #expect(!popular.exists)
-            #expect(movieHeading.label == "Top-rated 2000s movies")
-            #expect(showHeading.label == "Top-rated 2000s TV shows")
             #expect(aughts.isSelected)
-            // A title from another decade is not there.
-            #expect(!app.buttons["discover-topRatedMovies-movie/603"].exists)
+            let shows = app.buttons["discover-kind-tv"]
+            let movies = app.buttons["discover-kind-movie"]
+            #expect(shows.isSelected)
 
-            // One press up reaches the service row. Both filters apply.
-            let hulu = app.buttons["discover-filter-service-hulu"]
-            remote.press(.up)
-            try #require(moveFocus(to: hulu, pressing: [.right, .left], limit: 10))
+            // Along the same row, Movies.
+            try #require(moveFocus(to: movies, pressing: [.right], limit: 10))
             remote.press(.select)
+            let reloaded = app.buttons["discover-topRated-sciFiFantasy-movie/604"]
+            try #require(reloaded.waitForExistence(timeout: 5))
+            #expect(app.buttons["discover-topRated-actionAdventure-movie/604"].exists)
+            #expect(!dramaHeading.exists)
+            #expect(movies.isSelected)
+            #expect(!shows.isSelected)
 
-            #expect(breakingBad.waitForNonExistence(timeout: 5))
-            #expect(threatMatrix.exists)
+            // One press up reaches the service row. Hulu has no 2000s movie.
+            let hulu = app.buttons["discover-filter-service-hulu"]
+            let notice = app.staticTexts["discover-decade-notice"]
+            remote.press(.up)
+            try #require(moveFocus(to: hulu, pressing: [.left, .right], limit: 10))
+            remote.press(.select)
+            #expect(notice.waitForExistence(timeout: 5))
             #expect(!reloaded.exists)
-            #expect(movieHeading.label == "Top-rated 2000s movies on Hulu")
-            #expect(showHeading.label == "Top-rated 2000s TV shows on Hulu")
-            #expect(app.staticTexts["Nothing to show here right now."].exists)
+
+            // It has one 2000s TV show, a drama and an action show.
+            remote.press(.down)
+            try #require(moveFocus(to: shows, pressing: [.right, .left], limit: 12))
+            remote.press(.select)
+            #expect(threatMatrixDrama.waitForExistence(timeout: 5))
+            #expect(!breakingBadDrama.exists)
+            #expect(!crimeHeading.exists)
+            #expect(!notice.exists)
             #expect(aughts.isSelected)
 
             // Any decade leaves the service filter on its own again.
             let any = app.buttons["discover-decade-any"]
-            remote.press(.down)
-            try #require(moveFocus(to: any, pressing: [.left, .right], limit: 10))
+            try #require(moveFocus(to: any, pressing: [.left], limit: 12))
             remote.press(.select)
             #expect(app.buttons["discover-popularOnStreaming-tv/9004"].waitForExistence(timeout: 5))
-            #expect(!threatMatrix.exists)
+            #expect(!threatMatrixDrama.exists)
+            #expect(!shows.exists)
             #expect(hulu.isSelected)
         }
 

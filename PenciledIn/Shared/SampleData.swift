@@ -200,14 +200,26 @@
                         .contains { providerIDs.contains($0.id) }
                 })
         }
-        /// The sample titles of that kind and decade that a subscription
-        /// includes, in the popular shelf's order.
-        func topRated(_ mediaType: MediaType, in decade: Decade, providerIDs: Set<Int>)
-            async throws -> [TitleSummary]
-        {
+        /// The genres of the sample titles that a subscription includes.
+        private static let genresByTitleID: [String: Set<Genre>] = [
+            "movie/603": [.sciFiFantasy, .actionAdventure],
+            "movie/604": [.sciFiFantasy, .actionAdventure],
+            "tv/1396": [.drama, .crime],
+            "tv/711": [.drama, .actionAdventure],
+            "tv/9004": [.drama],
+            "movie/9401": [.comedy],
+            "tv/9402": [.comedy],
+        ]
+
+        /// The sample titles of that kind, genre and decade that a
+        /// subscription includes, in the popular shelf's order.
+        func topRated(
+            _ mediaType: MediaType, genre: Genre, in decade: Decade, providerIDs: Set<Int>
+        ) async throws -> [TitleSummary] {
             prepared(
                 Self.popular.filter { title in
                     guard title.mediaType == mediaType,
+                        Self.genresByTitleID[title.id]?.contains(genre) == true,
                         let year = title.releaseYear, decade.contains(year: year)
                     else { return false }
                     let services = Self.availabilityByTitleID[title.id]?.subscription ?? []

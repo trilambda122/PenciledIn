@@ -8,8 +8,9 @@ actor FakeBrowseCatalog: TitleCatalog {
     enum Call: Hashable {
         /// Popular on streaming, with the provider numbers asked for.
         case popular(Set<Int>)
-        /// The best of a decade, with the provider numbers asked for.
-        case topRated(MediaType, Decade, Set<Int>)
+        /// The best of a genre and decade, with the provider numbers asked
+        /// for.
+        case topRated(MediaType, Genre, Decade, Set<Int>)
         case trending
         case nowPlaying
         case upcoming
@@ -21,7 +22,7 @@ actor FakeBrowseCatalog: TitleCatalog {
     /// own in `shelves`.
     private var popular: [TitleSummary]
     /// The answers to best-of-a-decade requests with no answer of their own
-    /// in `shelves`, whatever the decade and services.
+    /// in `shelves`, whatever the genre, decade and services.
     private var topRated: [MediaType: [TitleSummary]]
     private var searchResults: [String: [TitleSummary]]
     private var failing: Set<Call>
@@ -79,7 +80,7 @@ actor FakeBrowseCatalog: TitleCatalog {
         if case .search(let query) = call {
             return searchResults[query] ?? []
         }
-        if case .topRated(let mediaType, _, _) = call {
+        if case .topRated(let mediaType, _, _, _) = call {
             return shelves[call] ?? topRated[mediaType] ?? []
         }
         if case .popular = call {
@@ -95,10 +96,10 @@ actor FakeBrowseCatalog: TitleCatalog {
     func popularOnStreaming(providerIDs: Set<Int>) async throws -> [TitleSummary] {
         try await answer(.popular(providerIDs))
     }
-    func topRated(_ mediaType: MediaType, in decade: Decade, providerIDs: Set<Int>)
-        async throws -> [TitleSummary]
-    {
-        try await answer(.topRated(mediaType, decade, providerIDs))
+    func topRated(
+        _ mediaType: MediaType, genre: Genre, in decade: Decade, providerIDs: Set<Int>
+    ) async throws -> [TitleSummary] {
+        try await answer(.topRated(mediaType, genre, decade, providerIDs))
     }
     func nowPlaying() async throws -> [TitleSummary] { try await answer(.nowPlaying) }
     func upcoming() async throws -> [TitleSummary] { try await answer(.upcoming) }

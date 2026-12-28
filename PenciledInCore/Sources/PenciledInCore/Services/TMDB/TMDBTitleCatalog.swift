@@ -58,9 +58,9 @@ public struct TMDBTitleCatalog: TitleCatalog {
         return Self.interleaved(try await movies, try await shows)
     }
 
-    public func topRated(_ mediaType: MediaType, in decade: Decade, providerIDs: Set<Int>)
-        async throws -> [TitleSummary]
-    {
+    public func topRated(
+        _ mediaType: MediaType, genre: Genre, in decade: Decade, providerIDs: Set<Int>
+    ) async throws -> [TitleSummary] {
         // A movie is dated by its first release, a TV show by its first
         // episode.
         let date = mediaType == .movie ? "primary_release_date" : "first_air_date"
@@ -68,12 +68,19 @@ public struct TMDBTitleCatalog: TitleCatalog {
             URLQueryItem(
                 name: "vote_count.gte", value: String(decade.minimumVotes(for: mediaType))),
             URLQueryItem(name: "\(date).lte", value: "\(decade.lastYear)-12-31"),
+            // "|" between numbers means any one of them.
+            URLQueryItem(
+                name: "with_genres",
+                value: genre.tmdbGenreIDs(for: mediaType).map(String.init).joined(separator: "|")),
         ]
         if let firstYear = decade.firstYear {
             filters.append(URLQueryItem(name: "\(date).gte", value: "\(firstYear)-01-01"))
         }
         return try await discover(
-            mediaType, providerIDs: providerIDs, sortedBy: "vote_average.desc", filters: filters)
+            mediaType, providerIDs: providerIDs, sortedBy: "vote_average.desc", filters: filters,
+            // Animation has its own shelf. On any other it would lead, as
+            // TMDB's ratings favour it.
+            excludingAnimation: genre != .animation)
     }
 
     public func nowPlaying() async throws -> [TitleSummary] {
@@ -152,7 +159,8 @@ public struct TMDBTitleCatalog: TitleCatalog {
         _ mediaType: MediaType,
         providerIDs: Set<Int>,
         sortedBy order: String,
-        filters: [URLQueryItem] = []
+        filters: [URLQueryItem] = [],
+        excludingAnimation: Bool = false
     ) async throws -> [TitleSummary] {
         var query =
             [
@@ -172,8 +180,14 @@ public struct TMDBTitleCatalog: TitleCatalog {
                     name: "with_watch_providers",
                     value: providers.map(String.init).joined(separator: "|")))
         }
-        if mediaType == .tv {
-            query.append(URLQueryItem(name: "without_genres", value: Self.dailyShowGenres))
+        // A comma between numbers leaves out a title with any one of them.
+        var excluded: [String] = mediaType == .tv ? [Self.dailyShowGenres] : []
+        if excludingAnimation {
+            excluded.append(String(Genre.animationID))
+        }
+        if !excluded.isEmpty {
+            query.append(
+                URLQueryItem(name: "without_genres", value: excluded.joined(separator: ",")))
         }
         // Discover items do not state a media type; the path does.
         return try await get(

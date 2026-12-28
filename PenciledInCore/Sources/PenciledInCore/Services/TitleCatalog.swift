@@ -32,14 +32,16 @@ public protocol TitleCatalog: Sendable {
     ///   services to look on. Empty means any subscription service.
     func popularOnStreaming(providerIDs: Set<Int>) async throws -> [TitleSummary]
 
-    /// The best-rated movies, or TV shows, of a decade that a subscription in
-    /// the United States includes, best first. A TV show belongs to the
-    /// decade it first aired in.
+    /// The best-rated movies, or TV shows, of one genre and decade that a
+    /// subscription in the United States includes, best first. A TV show
+    /// belongs to the decade it first aired in. Animated titles are listed
+    /// under `Genre.animation` only.
     ///
     /// - Parameter providerIDs: The TMDB watch-provider numbers of the
     ///   services to look on. Empty means any subscription service.
-    func topRated(_ mediaType: MediaType, in decade: Decade, providerIDs: Set<Int>)
-        async throws -> [TitleSummary]
+    func topRated(
+        _ mediaType: MediaType, genre: Genre, in decade: Decade, providerIDs: Set<Int>
+    ) async throws -> [TitleSummary]
 
     /// Movies now playing in theaters in the United States.
     func nowPlaying() async throws -> [TitleSummary]
@@ -77,9 +79,9 @@ public struct UnconfiguredTitleCatalog: TitleCatalog {
         throw TitleCatalogError.unauthorized
     }
 
-    public func topRated(_ mediaType: MediaType, in decade: Decade, providerIDs: Set<Int>)
-        async throws -> [TitleSummary]
-    {
+    public func topRated(
+        _ mediaType: MediaType, genre: Genre, in decade: Decade, providerIDs: Set<Int>
+    ) async throws -> [TitleSummary] {
         throw TitleCatalogError.unauthorized
     }
 

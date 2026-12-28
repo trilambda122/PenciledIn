@@ -89,11 +89,12 @@ struct TMDBRequestTests {
         #expect(providers.split(separator: "|").count == TMDBTitleCatalog.maximumProviders)
     }
 
-    @Test("The best movies of a decade are asked for by first release, best rated first")
+    @Test("The best movies of a genre and decade are asked for by first release, best rated first")
     func topRatedMoviesRequest() async throws {
         let (catalog, transport) = makeCatalog(body: emptyList)
 
-        _ = try await catalog.topRated(.movie, in: .eighties, providerIDs: [8, 175])
+        _ = try await catalog.topRated(
+            .movie, genre: .sciFiFantasy, in: .eighties, providerIDs: [8, 175])
 
         #expect(await transport.requests.count == 1)
         let request = try #require(await transport.requests.first)
@@ -105,14 +106,16 @@ struct TMDBRequestTests {
                 "with_watch_monetization_types": "flatrate", "vote_count.gte": "300",
                 "primary_release_date.gte": "1980-01-01",
                 "primary_release_date.lte": "1989-12-31", "with_watch_providers": "8|175",
+                // Science Fiction or Fantasy, and not animated.
+                "with_genres": "878|14", "without_genres": "16",
             ])
     }
 
-    @Test("The best TV shows of a decade are asked for by first air date, without daily shows")
+    @Test("The best TV shows of a genre and decade are asked for by first air date")
     func topRatedShowsRequest() async throws {
         let (catalog, transport) = makeCatalog(body: emptyList)
 
-        _ = try await catalog.topRated(.tv, in: .twenties, providerIDs: [])
+        _ = try await catalog.topRated(.tv, genre: .comedy, in: .twenties, providerIDs: [])
 
         let request = try #require(await transport.requests.first)
         #expect(request.url?.path == "/3/discover/tv")
@@ -122,15 +125,39 @@ struct TMDBRequestTests {
                 "include_adult": "false", "watch_region": "US",
                 "with_watch_monetization_types": "flatrate", "vote_count.gte": "300",
                 "first_air_date.gte": "2020-01-01", "first_air_date.lte": "2029-12-31",
-                "without_genres": "10763,10766,10767",
+                // Comedy, without daily shows and without animation.
+                "with_genres": "35", "without_genres": "10763,10766,10767,16",
             ])
+    }
+
+    @Test("Animation is left out of every shelf but its own")
+    func animationRequests() async throws {
+        let (catalog, transport) = makeCatalog(body: emptyList)
+
+        _ = try await catalog.topRated(.tv, genre: .animation, in: .eighties, providerIDs: [])
+        _ = try await catalog.topRated(.movie, genre: .animation, in: .eighties, providerIDs: [])
+        _ = try await catalog.popularOnStreaming(providerIDs: [])
+
+        let requests = await transport.requests
+        let shows = try queryItems(of: requests[0])
+        #expect(shows["with_genres"] == "16")
+        #expect(shows["without_genres"] == "10763,10766,10767")
+        let movies = try queryItems(of: requests[1])
+        #expect(movies["with_genres"] == "16")
+        #expect(movies["without_genres"] == nil)
+        // The popular shelf is not split by genre and keeps its animation.
+        for request in requests.dropFirst(2) {
+            let items = try queryItems(of: request)
+            #expect(items["with_genres"] == nil)
+            #expect(items["without_genres"]?.contains("16") != true)
+        }
     }
 
     @Test("Older has an end and no beginning")
     func topRatedOlderRequest() async throws {
         let (catalog, transport) = makeCatalog(body: emptyList)
 
-        _ = try await catalog.topRated(.tv, in: .older, providerIDs: [])
+        _ = try await catalog.topRated(.tv, genre: .drama, in: .older, providerIDs: [])
 
         let items = try queryItems(of: try #require(await transport.requests.first))
         #expect(items["first_air_date.lte"] == "1959-12-31")
